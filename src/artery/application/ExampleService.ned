@@ -18,6 +18,9 @@ package artery.application;
 simple ExampleService like ItsG5Service
 {
     parameters:
+        
+        double recTime @unit(s) = default(60.0s); 
+
         // Parametrize ALI selection
         // 0: Load Balancing
         // 1: CLR-based Sequential Filling

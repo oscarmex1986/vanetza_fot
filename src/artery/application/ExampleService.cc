@@ -85,11 +85,13 @@ void ExampleService::indicate(const btp::DataIndication& ind, cPacket* packet, c
 
 	if (packet->getByteLength() == 640 || packet->getByteLength() == 320) {
 		EV_INFO << "packet indication on channel " << net.channel << "\n";
-		myfile3 = fopen("RecExa.csv", "a");
-		unsigned int canal = net.channel;
-		double latency = SIMTIME_DBL(simTime()) - SIMTIME_DBL(packet->getCreationTime());
-		fprintf(myfile3, "%s,%f,%d,%d,%d,%f\n", findHost()->getFullName(),SIMTIME_DBL(simTime()),packet->getTreeId(),canal,packet->getByteLength(),latency);
-		fclose(myfile3);
+		if(simTime() >= recTime){
+			myfile3 = fopen("RecExa.csv", "a");
+			unsigned int canal = net.channel;
+			double latency = SIMTIME_DBL(simTime()) - SIMTIME_DBL(packet->getCreationTime());
+			fprintf(myfile3, "%s,%f,%ld,%d,%d,%f\n", findHost()->getFullName(),SIMTIME_DBL(simTime()),packet->getTreeId(),canal,packet->getByteLength(),latency);
+			fclose(myfile3);
+		}
 	}
 
 	delete(packet);
@@ -119,6 +121,8 @@ void ExampleService::initialize()
 	cModule* dccEnity = getModuleByPath("^.^.vanetza[0].dcc");
 	if(!dccEnity) throw cRuntimeError("DCC module not found");
 	dccQueueLength = dccEnity->par("queueLength");
+
+	recTime = par("recTime"); 
 
 	scheduleAt(simTime() + 1.0, m_self_msg);
 }
@@ -739,11 +743,15 @@ void ExampleService::sendExample(const SimTime& T_now, int selectedChannel)
 			genCh[selch] = genCh[selch] + 1;
 			lastGen[selch][0] = lastGen[selch][1];
 			lastGen[selch][1] = SIMTIME_DBL(T_now);
-			double tgo = SIMTIME_DBL(genGot(selectedChannel,seltc)); 
-			long messageID = packet->getTreeId();
-			myfile7 = fopen("MessageTriggerCLR.csv", "a");
-			fprintf(myfile7, "%s,%f,%d,%f,%f,%f,%d,%f,%f,%f,%f,%d,%d,%d,%f,%f,%f,%f,%f,%f\n",findHost()->getFullName(),SIMTIME_DBL(T_now),messageID,getCbr(180),getCbr(172),getCbr(176),selectedChannel,tgo,getWq(180,tcPrim),getWq(172,tcAlt),getWq(176,tcAlt),getQueueOccupancy(180,tcPrim),getQueueOccupancy(172,tcAlt),getQueueOccupancy(176,tcAlt),getLastTxT(180,tcPrim),lastGen[0][0],getLastTxT(172,tcAlt),lastGen[1][0],getLastTxT(176,tcAlt),lastGen[2][0]);
-			fclose(myfile7);
+			
+			if(simTime() >= recTime){
+				double tgo = SIMTIME_DBL(genGot(selectedChannel,seltc)); 
+				long messageID = packet->getTreeId();
+				myfile7 = fopen("MessageTriggerCLR.csv", "a");
+				fprintf(myfile7, "%s,%f,%ld,%f,%f,%f,%d,%f,%f,%f,%f,%d,%d,%d,%f,%f,%f,%f,%f,%f\n",findHost()->getFullName(),SIMTIME_DBL(T_now),messageID,getCbr(180),getCbr(172),getCbr(176),selectedChannel,tgo,getWq(180,tcPrim),getWq(172,tcAlt),getWq(176,tcAlt),getQueueOccupancy(180,tcPrim),getQueueOccupancy(172,tcAlt),getQueueOccupancy(176,tcAlt),getLastTxT(180,tcPrim),lastGen[0][0],getLastTxT(172,tcAlt),lastGen[1][0],getLastTxT(176,tcAlt),lastGen[2][0]);
+				fclose(myfile7);
+			}
+
 
 			// send packet on specific network interface
 			request(req, packet, network.get());

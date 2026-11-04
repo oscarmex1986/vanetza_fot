@@ -1,0 +1,26 @@
+<configuration>
+    <input>
+       <net-file value="nascardenm.net.xml"/>
+       <route-files value="nascardenm.rou.xml"/>
+       <additional-files value="nascardenm.add.xml"/>
+    </input>
+    <time>
+    <begin value="0" />
+    <end value="2000" />
+    <step-length value="0.100" />
+  </time>
+  <report>
+    <no-step-log value="true"/>
+  </report>
+  <processing>
+        <collision.action value="none"/>
+        <ignore-route-errors value="true"/>
+        <ignore-accidents value="true"/>
+        <default.emergencydecel value="decel"/>
+        <emergencydecel.warning-threshold value="1.1"/>
+        <time-to-teleport value="-1"/>
+    </processing>
+  <gui_only>
+    <start value="true" />
+  </gui_only>
+</configuration>

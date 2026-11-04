@@ -1,0 +1,15 @@
+<configuration>
+    <input>
+       <net-file value="crucedenm.net.xml"/>
+       <route-files value="crucedenm.rou.xml"/>
+       <additional-files value="crucedenm.add.xml"/>
+    </input>
+    <time>
+       <begin value="0" />
+       <end value="600" />
+       <step-length value="0.1" />
+    </time>
+    <!--<output>
+        <netstate-dump value="stats.xml" />
+    </output>-->
+</configuration>

@@ -67,6 +67,7 @@ class ExampleService : public ItsG5Service
         double mSeqFillTh = 0.50;
         double mCasfTh = 0.050;
         double genRate = exponential(0.025);
+        double recTime = 0.0;
         int tcPrim = 3;
         int tcAlt = 0;
         int lastChannel;
