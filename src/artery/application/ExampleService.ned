@@ -31,6 +31,7 @@ simple ExampleService like ItsG5Service
         // 6: CLR-based CASF with queue factor
         // 7: Min average Wq
         // 8: CALIS with coefficients for higher-priority TCs
+        // 9: Time-variant CASF
         int aliSelection = default(2);
         
         // At which CLR rate shall secondary channels be turned on

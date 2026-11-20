@@ -103,7 +103,7 @@ void ExampleService::initialize()
 	m_self_msg = new cMessage("Example Service");
 	subscribe(scSignalCamReceived);
 	mAliSelection = par("aliSelection");
-	if(mAliSelection > 8 || mAliSelection < 0) mAliSelection = 0;
+	if(mAliSelection > 9 || mAliSelection < 0) mAliSelection = 0;
 	mSeqFillTh = par("seqFillThreshold");
 	mCasfTh = par("casfThreshold");
 	tcPrim = par("tcPrimary");
@@ -590,6 +590,57 @@ int ExampleService::casf(std::vector<int> candidateChannels)
 	return selectedChannel; 
 }
 
+int ExampleService::decasf(std::vector<int> candidateChannels)
+{
+	int selectedChannel = -1;
+	selch = -1;
+	if(!candidateChannels.empty()){
+		int n = static_cast<int>(candidateChannels.size());
+		double channelsDcc[n][3];
+		int nCand = 0;
+		
+		for(int i = 0; i < n; i++){
+			int tc = tcAlt;
+			if(candidateChannels[i] == 180) tc = tcPrim;
+			channelsDcc[i][0] = candidateChannels[i];
+			channelsDcc[i][1] = getQueueOccupancy((int)channelsDcc[i][0],tc) * SIMTIME_DBL(genInterval((int)channelsDcc[i][0],tc)) + SIMTIME_DBL(genInterval((int)channelsDcc[i][0],tc)) + SIMTIME_DBL(genGot((int)channelsDcc[i][0],tc));
+			channelsDcc[i][2] = dccQueueLength * SIMTIME_DBL(genInterval((int)channelsDcc[i][0],tc)) ;
+			nCand++;
+		}
+	
+	
+		int randomizer = intuniform(0,nCand-1);
+
+		selectedChannel = (int)channelsDcc[0][0];
+		selch = 0;
+		bool success = false;
+		if(channelsDcc[0][1] > channelsDcc[0][2]){
+			for(int i = 1; i < nCand; i++){
+				if(channelsDcc[i][1] < channelsDcc[i][1] && success == false){
+					success = true;
+					selectedChannel = (int)channelsDcc[i][0];
+					selch = i;
+				}
+			}
+			if(success == false){
+				if(mdcPolicy == 0){
+						selch = randomizer;
+						selectedChannel = (int)channelsDcc[randomizer][0];
+					} else if(mdcPolicy == 1){
+						selch = -1;
+						selectedChannel = -1;
+					} else if(mdcPolicy == 2){
+						selch = minCBR(candidateChannels);
+						selectedChannel = selch;
+					}
+			}
+		}
+			
+	}
+
+	return selectedChannel; 
+}
+
 
 int ExampleService::casfCLR(std::vector<int> candidateChannels)
 {
@@ -677,6 +728,7 @@ void ExampleService::checkTriggeringConditions(const SimTime& T_now)
 		if (mAliSelection == 6) selectedChannel = casfCLR(candidateChannels);
 		if (mAliSelection == 7) selectedChannel = minWq(candidateChannels);
 		if (mAliSelection == 8) selectedChannel = qalis(candidateChannels);
+		if (mAliSelection == 9) selectedChannel = decasf(candidateChannels);
 
 	
 		int ratePol = par("ratePolicy");
