@@ -83,6 +83,7 @@ class ExampleService : public ItsG5Service
         int minTRC(std::vector<int>);
         int minWq(std::vector<int>);
         int qalis(std::vector<int>);
+        int decasf(std::vector<int>);
         int selch = 0;
         int seltc = 0;
         double avgQueuePlace = 0.0;

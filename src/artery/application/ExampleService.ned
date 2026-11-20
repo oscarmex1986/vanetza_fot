@@ -19,7 +19,7 @@ simple ExampleService like ItsG5Service
 {
     parameters:
         
-        double recTime @unit(s) = default(60.0s); 
+        double recTime @unit(s) = default(0.0s); 
 
         // Parametrize ALI selection
         // 0: Load Balancing

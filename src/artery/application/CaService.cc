@@ -36,7 +36,7 @@ int messageID;
 static const int numCars = 4000 + 1;
 static const int centralNode = 150; //OAM 103 PARA 300C, 46 PARA NODO ESQUINA;
 long double lldm[numCars][2];
-double recTime = 60;
+double recTime = 0.0;
 int messageCounter = 3;
 long double xlima = 98603640;
 long double xlimb = 98611880;

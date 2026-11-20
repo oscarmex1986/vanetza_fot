@@ -85,7 +85,7 @@ void ExampleService::indicate(const btp::DataIndication& ind, cPacket* packet, c
 
 	if (packet->getByteLength() == 640 || packet->getByteLength() == 320) {
 		EV_INFO << "packet indication on channel " << net.channel << "\n";
-		if(simTime() >= recTime){
+		if(SIMTIME_DBL(simTime()) >= recTime){
 			myfile3 = fopen("RecExa.csv", "a");
 			unsigned int canal = net.channel;
 			double latency = SIMTIME_DBL(simTime()) - SIMTIME_DBL(packet->getCreationTime());
@@ -796,7 +796,7 @@ void ExampleService::sendExample(const SimTime& T_now, int selectedChannel)
 			lastGen[selch][0] = lastGen[selch][1];
 			lastGen[selch][1] = SIMTIME_DBL(T_now);
 			
-			if(simTime() >= recTime){
+			if(SIMTIME_DBL(simTime()) >= recTime){
 				double tgo = SIMTIME_DBL(genGot(selectedChannel,seltc)); 
 				long messageID = packet->getTreeId();
 				myfile7 = fopen("MessageTriggerCLR.csv", "a");

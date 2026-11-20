@@ -32,7 +32,7 @@ simple CaService like ItsG5Service
         double maxInterval @unit(s) = default(1.0s);
 
         // generate at fixed rate (using minInterval, optionally restricted by DCC)
-        bool fixedRate = default(false);
+        bool fixedRate = default(true);
 
         // generate CAMs only if tgo is close
         bool applyGot = default(false);
