@@ -140,8 +140,9 @@ void FlowControl::enqueue(const DataRequest& request, std::unique_ptr<ChunkPacke
         
     } else {
         while (m_queue_length > 0 && m_queues[ac].size() >= m_queue_length) {
-            m_packet_drop_hook(ac, packet.get());
             m_queues[ac].pop_front();
+            m_packet_drop_hook(ac, packet.get());
+           
         }
     }
 
