@@ -133,15 +133,19 @@ void FlowControl::enqueue(const DataRequest& request, std::unique_ptr<ChunkPacke
     auto expiry = m_runtime.now() + request.lifetime;
     
     if(ac == access::AccessCategory::BE && limitQueueSize){
-        m_packet_drop_hook(ac, m_queues[ac].front().packet.get());
-        m_queues[ac].pop_front();
+        if(!m_queues[ac].empty()){
+            m_packet_drop_hook(ac, m_queues[ac].front().packet.get());
+            m_queues[ac].pop_front();
+        }
+        
     } else {
         while (m_queue_length > 0 && m_queues[ac].size() >= m_queue_length) {
-            m_queues[ac].pop_front();
             m_packet_drop_hook(ac, packet.get());
+            m_queues[ac].pop_front();
         }
-            m_queues[ac].emplace_back(expiry, request, std::move(packet));
-        }
+    }
+
+     m_queues[ac].emplace_back(expiry, request, std::move(packet));
 
     if (first_packet) {
         schedule_trigger(m_queues[ac].back());
