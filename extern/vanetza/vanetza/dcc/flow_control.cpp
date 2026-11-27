@@ -12,6 +12,7 @@
 FILE *fileFlow;
 int instanceCounterFC = -1;
 int headerFlagFlow = 0;
+bool limitQueueSize = true;
 
 
 namespace vanetza
@@ -130,11 +131,17 @@ void FlowControl::enqueue(const DataRequest& request, std::unique_ptr<ChunkPacke
     const bool first_packet = empty();
     const auto ac = map_profile_onto_ac(request.dcc_profile);
     auto expiry = m_runtime.now() + request.lifetime;
-    while (m_queue_length > 0 && m_queues[ac].size() >= m_queue_length) {
+    
+    if(ac == access::AccessCategory::BE && limitQueueSize){
+        m_packet_drop_hook(ac, m_queues[ac].front().packet.get());
         m_queues[ac].pop_front();
-        m_packet_drop_hook(ac, packet.get());
-    }
-    m_queues[ac].emplace_back(expiry, request, std::move(packet));
+    } else {
+        while (m_queue_length > 0 && m_queues[ac].size() >= m_queue_length) {
+            m_queues[ac].pop_front();
+            m_packet_drop_hook(ac, packet.get());
+        }
+            m_queues[ac].emplace_back(expiry, request, std::move(packet));
+        }
 
     if (first_packet) {
         schedule_trigger(m_queues[ac].back());

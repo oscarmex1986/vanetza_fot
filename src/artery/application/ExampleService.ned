@@ -32,7 +32,7 @@ simple ExampleService like ItsG5Service
         // 7: Min average Wq
         // 8: CALIS with coefficients for higher-priority TCs
         // 9: Time-variant CASF
-        int aliSelection = default(2);
+        int aliSelection = default(9);
         
         // At which CLR rate shall secondary channels be turned on
         double seqFillThreshold = default(0.50);
@@ -46,7 +46,7 @@ simple ExampleService like ItsG5Service
         int tcPrimary = default(3);
         int tcAlternate = default(0);
 
-        volatile double genRate = exponential(0.025);
+        volatile double genRate = exponential(0.050);
 
         // Policy for message generation when messages/sec
         // conditions are not met

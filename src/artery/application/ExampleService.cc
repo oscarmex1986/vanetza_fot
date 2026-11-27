@@ -616,7 +616,7 @@ int ExampleService::decasf(std::vector<int> candidateChannels)
 		bool success = false;
 		if(channelsDcc[0][1] > channelsDcc[0][2]){
 			for(int i = 1; i < nCand; i++){
-				if(channelsDcc[i][1] < channelsDcc[i][1] && success == false){
+				if(channelsDcc[i][1] < channelsDcc[i][2] && success == false){
 					success = true;
 					selectedChannel = (int)channelsDcc[i][0];
 					selch = i;
