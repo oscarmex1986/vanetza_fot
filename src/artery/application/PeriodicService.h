@@ -150,6 +150,8 @@ private:
     double mSeqFillTh = 0.50;
     double mCasfTh = 0.300;
 
+    int packetSize = 160;
+
     double recTime = 0.0;
 
     // Traffic class used by channel-selection algorithms

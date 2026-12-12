@@ -164,6 +164,8 @@ void PeriodicService::initialize()
 
     recTime = par("recTime");
 
+    packetSize = par("messageSize");
+
     // Both channels use the same traffic class
     tcAlt = mFlowTrafficClass;
 
@@ -987,7 +989,6 @@ void PeriodicService::sendFlow(
 
     req.gn.its_aid = example_its_aid;
 
-    int packetSize = par("messageSize");
 
     cPacket* packet =
         new cPacket("Flow Service Packet");
@@ -1071,7 +1072,7 @@ void PeriodicService::indicate(
 {
     Enter_Method("indicate");
 
-    if (packet->getByteLength() == par("messageSize")) {
+    if (packet->getByteLength() == packetSize) {
 
         if (simTime().dbl() >= recTime) {
 
