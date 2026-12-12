@@ -11,4 +11,12 @@
 			<penetration rate="0.001" />
 		</filters>-->
 	</service>
+	<service type="artery.application.PeriodicService">
+		<listener port="4711" channel="180" />
+		<listener port="4712" channel="176" />
+		<listener port="4713" channel="172" /><!--
+		<filters>
+			<penetration rate="0.001" />
+		</filters>-->
+	</service>
 </services>

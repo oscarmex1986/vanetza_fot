@@ -12,7 +12,7 @@
 FILE *fileFlow;
 int instanceCounterFC = -1;
 int headerFlagFlow = 0;
-bool limitQueueSize = true;
+bool limitQueueSize = false;
 
 
 namespace vanetza
