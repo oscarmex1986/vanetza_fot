@@ -57,7 +57,7 @@ simple PeriodicService like ItsG5Service
         // 7: Minimum average Wq
         // 8: CALIS with weighted queue occupancy
         // 9: Time-variant CASF
-        int aliSelection = default(2);
+        int aliSelection = default(0);
 
         // CLR threshold for sequential filling
         double seqFillThreshold = default(0.50);

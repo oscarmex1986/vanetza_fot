@@ -788,7 +788,7 @@ int PeriodicService::casf(
         return -1;
     }
 
-    auto estimatedDelay = int channel {
+    auto estimatedDelay = [this] (int channel) {
 
         double interval =
             genInterval(channel, tcAlt).dbl();
@@ -844,7 +844,7 @@ int PeriodicService::decasf(
         return -1;
     }
 
-    auto acceptable = int channel {
+    auto acceptable = [this] (int channel) {
 
         double interval =
             genInterval(channel, tcAlt).dbl();
