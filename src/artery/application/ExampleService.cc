@@ -758,7 +758,7 @@ int ExampleService::casf(
         return -1;
     }
 
-    auto estimatedDelay = int channel {
+    auto estimatedDelay = [this] (int channel ){
 
         int tc = channel == 180 ? tcPrim : tcAlt;
 
@@ -816,7 +816,7 @@ int ExampleService::decasf(
         return -1;
     }
 
-    auto acceptable = int channel {
+    auto acceptable = [this](int channel) {
 
         int tc = channel == 180 ? tcPrim : tcAlt;
 

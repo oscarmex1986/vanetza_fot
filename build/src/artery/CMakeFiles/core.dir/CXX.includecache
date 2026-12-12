@@ -2424,9 +2424,9 @@ libsumo/TraCIConstants.h
 libsumo/TraCIDefs.h
 -
 
-/home/vagrant/artery/src/artery/application/PeriodicService.cc
-PeriodicService.h
-/home/vagrant/artery/src/artery/application/PeriodicService.h
+/home/vagrant/artery/src/artery/application/ExampleService.cc
+ExampleService.h
+/home/vagrant/artery/src/artery/application/ExampleService.h
 artery/traci/VehicleController.h
 /home/vagrant/artery/src/artery/application/artery/traci/VehicleController.h
 artery/application/MultiChannelPolicy.h
@@ -2458,7 +2458,7 @@ limits
 vector
 -
 
-/home/vagrant/artery/src/artery/application/PeriodicService.h
+/home/vagrant/artery/src/artery/application/ExampleService.h
 artery/application/ItsG5Service.h
 /home/vagrant/artery/src/artery/application/artery/application/ItsG5Service.h
 artery/application/NetworkInterface.h
