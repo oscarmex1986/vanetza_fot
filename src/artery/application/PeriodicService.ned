@@ -28,7 +28,7 @@ simple PeriodicService like ItsG5Service
         double flowDuration @unit(s) = default(5s);
 
         // Interval between consecutive messages within a flow
-        double messageInterval @unit(s) = default(0.05s);
+        double messageInterval @unit(s) = default(0.050s);
 
         // Message size in bytes
         int messageSize = default(160);
@@ -57,7 +57,7 @@ simple PeriodicService like ItsG5Service
         // 7: Minimum average Wq
         // 8: CALIS with weighted queue occupancy
         // 9: Time-variant CASF
-        int aliSelection = default(0);
+        int aliSelection = default(4);
 
         // CLR threshold for sequential filling
         double seqFillThreshold = default(0.50);
