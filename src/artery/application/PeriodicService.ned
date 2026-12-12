@@ -31,7 +31,7 @@ simple PeriodicService like ItsG5Service
         double messageInterval @unit(s) = default(0.05s);
 
         // Message size in bytes
-        int messageSize = default(320);
+        int messageSize = default(160);
 
         // Traffic class used for all flow messages
         // 0: DP0

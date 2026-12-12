@@ -1071,8 +1071,7 @@ void PeriodicService::indicate(
 {
     Enter_Method("indicate");
 
-    if (packet->getByteLength() == 640 ||
-        packet->getByteLength() == 320) {
+    if (packet->getByteLength() == par("messageSize")) {
 
         if (simTime().dbl() >= recTime) {
 
