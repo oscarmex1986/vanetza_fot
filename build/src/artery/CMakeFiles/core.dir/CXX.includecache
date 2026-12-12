@@ -2424,9 +2424,9 @@ libsumo/TraCIConstants.h
 libsumo/TraCIDefs.h
 -
 
-/home/vagrant/artery/src/artery/application/ExampleService.cc
-ExampleService.h
-/home/vagrant/artery/src/artery/application/ExampleService.h
+/home/vagrant/artery/src/artery/application/PeriodicService.cc
+PeriodicService.h
+/home/vagrant/artery/src/artery/application/PeriodicService.h
 artery/traci/VehicleController.h
 /home/vagrant/artery/src/artery/application/artery/traci/VehicleController.h
 omnetpp/cpacket.h
@@ -2446,7 +2446,7 @@ vanetza/dcc/transmit_rate_control.hpp
 vanetza/dcc/flow_control.hpp
 -
 
-/home/vagrant/artery/src/artery/application/ExampleService.h
+/home/vagrant/artery/src/artery/application/PeriodicService.h
 artery/application/ItsG5Service.h
 /home/vagrant/artery/src/artery/application/artery/application/ItsG5Service.h
 artery/application/NetworkInterface.h

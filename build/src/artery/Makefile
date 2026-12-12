@@ -776,6 +776,33 @@ application/PeriodicLoadService.cc.s:
 	cd /home/vagrant/artery/build && $(MAKE) -f src/artery/CMakeFiles/core.dir/build.make src/artery/CMakeFiles/core.dir/application/PeriodicLoadService.cc.s
 .PHONY : application/PeriodicLoadService.cc.s
 
+application/PeriodicService.o: application/PeriodicService.cc.o
+
+.PHONY : application/PeriodicService.o
+
+# target to build an object file
+application/PeriodicService.cc.o:
+	cd /home/vagrant/artery/build && $(MAKE) -f src/artery/CMakeFiles/core.dir/build.make src/artery/CMakeFiles/core.dir/application/PeriodicService.cc.o
+.PHONY : application/PeriodicService.cc.o
+
+application/PeriodicService.i: application/PeriodicService.cc.i
+
+.PHONY : application/PeriodicService.i
+
+# target to preprocess a source file
+application/PeriodicService.cc.i:
+	cd /home/vagrant/artery/build && $(MAKE) -f src/artery/CMakeFiles/core.dir/build.make src/artery/CMakeFiles/core.dir/application/PeriodicService.cc.i
+.PHONY : application/PeriodicService.cc.i
+
+application/PeriodicService.s: application/PeriodicService.cc.s
+
+.PHONY : application/PeriodicService.s
+
+# target to generate assembly for a file
+application/PeriodicService.cc.s:
+	cd /home/vagrant/artery/build && $(MAKE) -f src/artery/CMakeFiles/core.dir/build.make src/artery/CMakeFiles/core.dir/application/PeriodicService.cc.s
+.PHONY : application/PeriodicService.cc.s
+
 application/PersonMiddleware.o: application/PersonMiddleware.cc.o
 
 .PHONY : application/PersonMiddleware.o
@@ -2881,6 +2908,9 @@ help:
 	@echo "... application/PeriodicLoadService.o"
 	@echo "... application/PeriodicLoadService.i"
 	@echo "... application/PeriodicLoadService.s"
+	@echo "... application/PeriodicService.o"
+	@echo "... application/PeriodicService.i"
+	@echo "... application/PeriodicService.s"
 	@echo "... application/PersonMiddleware.o"
 	@echo "... application/PersonMiddleware.i"
 	@echo "... application/PersonMiddleware.s"

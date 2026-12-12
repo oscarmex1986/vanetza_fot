@@ -27,7 +27,7 @@
 using namespace omnetpp;
 using namespace vanetza;
 
-int recFlagEs = 0;
+int recFlagFlow = 0;
 
 
 
@@ -45,11 +45,11 @@ Define_Module(PeriodicService)
 
 PeriodicService::PeriodicService()
 {	
-	if(recFlagEs == 0){
+	if(recFlagFlow == 0){
 		myfile11 = fopen("RecFlow.csv", "w");
 		fprintf(myfile11, "%s,%s,%s,%s,%s,%s\n", "nodeName","timestamp","messageID","channel","size","e2e");
 		fclose(myfile11);
-		recFlagEs = 1;
+		recFlagFlow = 1;
 		
 		myfile12 = fopen("SentFlowCh.csv", "w");
 		fprintf(myfile12, "%s,%s,%s,%s,%s,%s,%s\n","nodeName","ch180","ch172","ch176","Triggered","Discarded","avgPlace");

@@ -26,6 +26,7 @@ set(CMAKE_DEPENDS_CHECK_CXX
   "/home/vagrant/artery/src/artery/application/NetworkInterface.cc" "/home/vagrant/artery/build/src/artery/CMakeFiles/core.dir/application/NetworkInterface.cc.o"
   "/home/vagrant/artery/src/artery/application/NetworkInterfaceTable.cc" "/home/vagrant/artery/build/src/artery/CMakeFiles/core.dir/application/NetworkInterfaceTable.cc.o"
   "/home/vagrant/artery/src/artery/application/PeriodicLoadService.cc" "/home/vagrant/artery/build/src/artery/CMakeFiles/core.dir/application/PeriodicLoadService.cc.o"
+  "/home/vagrant/artery/src/artery/application/PeriodicService.cc" "/home/vagrant/artery/build/src/artery/CMakeFiles/core.dir/application/PeriodicService.cc.o"
   "/home/vagrant/artery/src/artery/application/PersonMiddleware.cc" "/home/vagrant/artery/build/src/artery/CMakeFiles/core.dir/application/PersonMiddleware.cc.o"
   "/home/vagrant/artery/src/artery/application/RsuCaService.cc" "/home/vagrant/artery/build/src/artery/CMakeFiles/core.dir/application/RsuCaService.cc.o"
   "/home/vagrant/artery/src/artery/application/RtcmMockMessage.cc" "/home/vagrant/artery/build/src/artery/CMakeFiles/core.dir/application/RtcmMockMessage.cc.o"

@@ -7,6 +7,7 @@ file(REMOVE_RECURSE
   "CMakeFiles/core.dir/application/DenmObject.cc.o"
   "CMakeFiles/core.dir/application/DenService.cc.o"
   "CMakeFiles/core.dir/application/ExampleService.cc.o"
+  "CMakeFiles/core.dir/application/PeriodicService.cc.o"
   "CMakeFiles/core.dir/application/GbcMockMessage.cc.o"
   "CMakeFiles/core.dir/application/GbcMockService.cc.o"
   "CMakeFiles/core.dir/application/InfrastructureMockMessage.cc.o"
