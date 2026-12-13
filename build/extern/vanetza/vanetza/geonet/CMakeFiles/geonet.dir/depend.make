@@ -89,7 +89,6 @@ extern/vanetza/vanetza/geonet/CMakeFiles/geonet.dir/cbf_packet_buffer.cpp.o: ../
 extern/vanetza/vanetza/geonet/CMakeFiles/geonet.dir/cbf_packet_buffer.cpp.o: ../extern/vanetza/vanetza/common/serialization.hpp
 extern/vanetza/vanetza/geonet/CMakeFiles/geonet.dir/cbf_packet_buffer.cpp.o: ../extern/vanetza/vanetza/common/unit_interval.hpp
 extern/vanetza/vanetza/geonet/CMakeFiles/geonet.dir/cbf_packet_buffer.cpp.o: ../extern/vanetza/vanetza/dcc/channel_load.hpp
-extern/vanetza/vanetza/geonet/CMakeFiles/geonet.dir/cbf_packet_buffer.cpp.o: ../extern/vanetza/vanetza/dcc/fot.hpp
 extern/vanetza/vanetza/geonet/CMakeFiles/geonet.dir/cbf_packet_buffer.cpp.o: ../extern/vanetza/vanetza/dcc/profile.hpp
 extern/vanetza/vanetza/geonet/CMakeFiles/geonet.dir/cbf_packet_buffer.cpp.o: ../extern/vanetza/vanetza/geonet/address.hpp
 extern/vanetza/vanetza/geonet/CMakeFiles/geonet.dir/cbf_packet_buffer.cpp.o: ../extern/vanetza/vanetza/geonet/areas.hpp
@@ -954,7 +953,6 @@ extern/vanetza/vanetza/geonet/CMakeFiles/geonet.dir/pdu_conversion.cpp.o: ../ext
 extern/vanetza/vanetza/geonet/CMakeFiles/geonet.dir/pdu_conversion.cpp.o: ../extern/vanetza/vanetza/geonet/pdu_conversion.hpp
 extern/vanetza/vanetza/geonet/CMakeFiles/geonet.dir/pdu_conversion.cpp.o: ../extern/vanetza/vanetza/geonet/serialization_buffer.hpp
 
-extern/vanetza/vanetza/geonet/CMakeFiles/geonet.dir/position_updater.cpp.o: ../extern/vanetza/vanetza/access/data_rates.hpp
 extern/vanetza/vanetza/geonet/CMakeFiles/geonet.dir/position_updater.cpp.o: ../extern/vanetza/vanetza/access/ethertype.hpp
 extern/vanetza/vanetza/geonet/CMakeFiles/geonet.dir/position_updater.cpp.o: ../extern/vanetza/vanetza/common/archives.hpp
 extern/vanetza/vanetza/geonet/CMakeFiles/geonet.dir/position_updater.cpp.o: ../extern/vanetza/vanetza/common/bit_number.hpp
@@ -976,12 +974,9 @@ extern/vanetza/vanetza/geonet/CMakeFiles/geonet.dir/position_updater.cpp.o: ../e
 extern/vanetza/vanetza/geonet/CMakeFiles/geonet.dir/position_updater.cpp.o: ../extern/vanetza/vanetza/common/serialization.hpp
 extern/vanetza/vanetza/geonet/CMakeFiles/geonet.dir/position_updater.cpp.o: ../extern/vanetza/vanetza/common/unit_interval.hpp
 extern/vanetza/vanetza/geonet/CMakeFiles/geonet.dir/position_updater.cpp.o: ../extern/vanetza/vanetza/dcc/channel_load.hpp
-extern/vanetza/vanetza/geonet/CMakeFiles/geonet.dir/position_updater.cpp.o: ../extern/vanetza/vanetza/dcc/duty_cycle_permit.hpp
-extern/vanetza/vanetza/geonet/CMakeFiles/geonet.dir/position_updater.cpp.o: ../extern/vanetza/vanetza/dcc/limeric.hpp
-extern/vanetza/vanetza/geonet/CMakeFiles/geonet.dir/position_updater.cpp.o: ../extern/vanetza/vanetza/dcc/limeric_budget.hpp
+extern/vanetza/vanetza/geonet/CMakeFiles/geonet.dir/position_updater.cpp.o: ../extern/vanetza/vanetza/dcc/data_request.hpp
+extern/vanetza/vanetza/geonet/CMakeFiles/geonet.dir/position_updater.cpp.o: ../extern/vanetza/vanetza/dcc/interface.hpp
 extern/vanetza/vanetza/geonet/CMakeFiles/geonet.dir/position_updater.cpp.o: ../extern/vanetza/vanetza/dcc/profile.hpp
-extern/vanetza/vanetza/geonet/CMakeFiles/geonet.dir/position_updater.cpp.o: ../extern/vanetza/vanetza/dcc/transmission.hpp
-extern/vanetza/vanetza/geonet/CMakeFiles/geonet.dir/position_updater.cpp.o: ../extern/vanetza/vanetza/dcc/transmit_rate_control.hpp
 extern/vanetza/vanetza/geonet/CMakeFiles/geonet.dir/position_updater.cpp.o: ../extern/vanetza/vanetza/geonet/address.hpp
 extern/vanetza/vanetza/geonet/CMakeFiles/geonet.dir/position_updater.cpp.o: ../extern/vanetza/vanetza/geonet/areas.hpp
 extern/vanetza/vanetza/geonet/CMakeFiles/geonet.dir/position_updater.cpp.o: ../extern/vanetza/vanetza/geonet/basic_header.hpp
@@ -1114,7 +1109,6 @@ extern/vanetza/vanetza/geonet/CMakeFiles/geonet.dir/repeater.cpp.o: ../extern/va
 extern/vanetza/vanetza/geonet/CMakeFiles/geonet.dir/repeater.cpp.o: ../extern/vanetza/vanetza/geonet/repeater.cpp
 extern/vanetza/vanetza/geonet/CMakeFiles/geonet.dir/repeater.cpp.o: ../extern/vanetza/vanetza/geonet/repeater.hpp
 
-extern/vanetza/vanetza/geonet/CMakeFiles/geonet.dir/router.cpp.o: ../extern/vanetza/vanetza/access/data_rates.hpp
 extern/vanetza/vanetza/geonet/CMakeFiles/geonet.dir/router.cpp.o: ../extern/vanetza/vanetza/access/ethertype.hpp
 extern/vanetza/vanetza/geonet/CMakeFiles/geonet.dir/router.cpp.o: ../extern/vanetza/vanetza/btp/data_indication.hpp
 extern/vanetza/vanetza/geonet/CMakeFiles/geonet.dir/router.cpp.o: ../extern/vanetza/vanetza/btp/data_request.hpp
@@ -1140,14 +1134,8 @@ extern/vanetza/vanetza/geonet/CMakeFiles/geonet.dir/router.cpp.o: ../extern/vane
 extern/vanetza/vanetza/geonet/CMakeFiles/geonet.dir/router.cpp.o: ../extern/vanetza/vanetza/common/unit_interval.hpp
 extern/vanetza/vanetza/geonet/CMakeFiles/geonet.dir/router.cpp.o: ../extern/vanetza/vanetza/dcc/channel_load.hpp
 extern/vanetza/vanetza/geonet/CMakeFiles/geonet.dir/router.cpp.o: ../extern/vanetza/vanetza/dcc/data_request.hpp
-extern/vanetza/vanetza/geonet/CMakeFiles/geonet.dir/router.cpp.o: ../extern/vanetza/vanetza/dcc/duty_cycle_permit.hpp
-extern/vanetza/vanetza/geonet/CMakeFiles/geonet.dir/router.cpp.o: ../extern/vanetza/vanetza/dcc/fot.hpp
 extern/vanetza/vanetza/geonet/CMakeFiles/geonet.dir/router.cpp.o: ../extern/vanetza/vanetza/dcc/interface.hpp
-extern/vanetza/vanetza/geonet/CMakeFiles/geonet.dir/router.cpp.o: ../extern/vanetza/vanetza/dcc/limeric.hpp
-extern/vanetza/vanetza/geonet/CMakeFiles/geonet.dir/router.cpp.o: ../extern/vanetza/vanetza/dcc/limeric_budget.hpp
 extern/vanetza/vanetza/geonet/CMakeFiles/geonet.dir/router.cpp.o: ../extern/vanetza/vanetza/dcc/profile.hpp
-extern/vanetza/vanetza/geonet/CMakeFiles/geonet.dir/router.cpp.o: ../extern/vanetza/vanetza/dcc/transmission.hpp
-extern/vanetza/vanetza/geonet/CMakeFiles/geonet.dir/router.cpp.o: ../extern/vanetza/vanetza/dcc/transmit_rate_control.hpp
 extern/vanetza/vanetza/geonet/CMakeFiles/geonet.dir/router.cpp.o: ../extern/vanetza/vanetza/geonet/address.hpp
 extern/vanetza/vanetza/geonet/CMakeFiles/geonet.dir/router.cpp.o: ../extern/vanetza/vanetza/geonet/areas.hpp
 extern/vanetza/vanetza/geonet/CMakeFiles/geonet.dir/router.cpp.o: ../extern/vanetza/vanetza/geonet/basic_header.hpp

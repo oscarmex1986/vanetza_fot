@@ -4054,10 +4054,8 @@ src/artery/CMakeFiles/core.dir/application/LocationTableLogger.cc.o
  ../extern/vanetza/vanetza/common/unit_interval.hpp
  ../extern/vanetza/vanetza/dcc/channel_load.hpp
  ../extern/vanetza/vanetza/dcc/channel_probe_processor.hpp
- ../extern/vanetza/vanetza/dcc/duty_cycle_permit.hpp
+ ../extern/vanetza/vanetza/dcc/data_request.hpp
  ../extern/vanetza/vanetza/dcc/interface.hpp
- ../extern/vanetza/vanetza/dcc/limeric.hpp
- ../extern/vanetza/vanetza/dcc/limeric_budget.hpp
  ../extern/vanetza/vanetza/dcc/profile.hpp
  ../extern/vanetza/vanetza/dcc/transmission.hpp
  ../extern/vanetza/vanetza/dcc/transmit_rate_control.hpp
@@ -4447,10 +4445,8 @@ src/artery/CMakeFiles/core.dir/application/Middleware.cc.o
  ../extern/vanetza/vanetza/common/unit_interval.hpp
  ../extern/vanetza/vanetza/dcc/channel_load.hpp
  ../extern/vanetza/vanetza/dcc/channel_probe_processor.hpp
- ../extern/vanetza/vanetza/dcc/duty_cycle_permit.hpp
+ ../extern/vanetza/vanetza/dcc/data_request.hpp
  ../extern/vanetza/vanetza/dcc/interface.hpp
- ../extern/vanetza/vanetza/dcc/limeric.hpp
- ../extern/vanetza/vanetza/dcc/limeric_budget.hpp
  ../extern/vanetza/vanetza/dcc/profile.hpp
  ../extern/vanetza/vanetza/dcc/transmission.hpp
  ../extern/vanetza/vanetza/dcc/transmit_rate_control.hpp
@@ -13582,12 +13578,9 @@ src/artery/CMakeFiles/core.dir/networking/DccEntityBase.cc.o
  ../extern/vanetza/vanetza/dcc/channel_load.hpp
  ../extern/vanetza/vanetza/dcc/channel_probe_processor.hpp
  ../extern/vanetza/vanetza/dcc/data_request.hpp
- ../extern/vanetza/vanetza/dcc/duty_cycle_permit.hpp
  ../extern/vanetza/vanetza/dcc/flow_control.hpp
  ../extern/vanetza/vanetza/dcc/hooked_channel_probe_processor.hpp
  ../extern/vanetza/vanetza/dcc/interface.hpp
- ../extern/vanetza/vanetza/dcc/limeric.hpp
- ../extern/vanetza/vanetza/dcc/limeric_budget.hpp
  ../extern/vanetza/vanetza/dcc/profile.hpp
  ../extern/vanetza/vanetza/dcc/smoothing_channel_probe_processor.hpp
  ../extern/vanetza/vanetza/dcc/transmission.hpp
@@ -14442,10 +14435,8 @@ src/artery/CMakeFiles/core.dir/networking/Router.cc.o
  ../extern/vanetza/vanetza/common/unit_interval.hpp
  ../extern/vanetza/vanetza/dcc/channel_load.hpp
  ../extern/vanetza/vanetza/dcc/channel_probe_processor.hpp
- ../extern/vanetza/vanetza/dcc/duty_cycle_permit.hpp
+ ../extern/vanetza/vanetza/dcc/data_request.hpp
  ../extern/vanetza/vanetza/dcc/interface.hpp
- ../extern/vanetza/vanetza/dcc/limeric.hpp
- ../extern/vanetza/vanetza/dcc/limeric_budget.hpp
  ../extern/vanetza/vanetza/dcc/profile.hpp
  ../extern/vanetza/vanetza/dcc/transmission.hpp
  ../extern/vanetza/vanetza/dcc/transmit_rate_control.hpp

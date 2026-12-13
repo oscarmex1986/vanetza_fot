@@ -15,14 +15,14 @@ simple ExampleService like ItsG5Service
         // Recording parameters
         // --------------------------------------------------
 
-        double recTime @unit(s) = default(0s);
+        double recTime @unit(s) = default(60s);
 
         // --------------------------------------------------
         // Message generation parameters
         // --------------------------------------------------
 
         // Exponentially distributed inter-message interval
-        volatile double genRate = exponential(0.100);
+        volatile double genRate = exponential(0.025);
 
         // Message size in bytes
         int messageSize = default(320);

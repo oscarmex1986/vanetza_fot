@@ -2497,6 +2497,8 @@ string
 -
 
 ../src/artery/networking/IDccEntity.h
+vanetza/common/clock.hpp
+-
 vanetza/dcc/channel_probe_processor.hpp
 -
 vanetza/dcc/interface.hpp
