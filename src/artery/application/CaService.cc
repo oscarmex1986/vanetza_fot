@@ -34,7 +34,6 @@ int messageID;
 static const int numCars = 4000 + 1;
 static const int centralNode = 150;
 long double lldm[numCars][2];
-double recTime = 0.0;
 int messageCounter = 3;
 long double xlima = 98603640;
 long double xlimb = 98611880;
@@ -120,6 +119,7 @@ void CaService::initialize()
     mSpeedDelta = par("speedDelta").doubleValue() * vanetza::units::si::meter_per_second;
     mDccRestriction = par("withDccRestriction");
     mFixedRate = par("fixedRate");
+    recTime = par("recTime");
     mPrimaryChannel = getFacilities().get_const<MultiChannelPolicy>().primaryChannel(vanetza::aid::CA);
     nodeName = findHost()->getFullName();
     nodeName = &nodeName[5];
@@ -142,6 +142,7 @@ void CaService::initialize()
         }
         headerFlag = 0;
     }
+
 }
 
 void CaService::trigger()
@@ -162,7 +163,7 @@ void CaService::indicate(const vanetza::btp::DataIndication& ind, std::unique_pt
         CaObject obj = visitor.shared_wrapper;
         emit(scSignalCamReceived, &obj);
         mLocalDynamicMap->updateAwareness(obj);
-        if (SIMTIME_DBL(simTime()) > recTime) {
+        if (simTime().dbl() > recTime) {
             const vanetza::asn1::Cam& msg = obj.asn1();
             if (msg->header.messageID > 3) {
                 const double rxLat = mVehicleDataProvider->latitude() / vanetza::units::degree;
@@ -261,7 +262,7 @@ bool CaService::checkSpeedDelta() const
 void CaService::sendCam(const SimTime& T_now, const SimTime& T_elapsed)
 {
     uint16_t genDeltaTimeMod = countTaiMilliseconds(mTimer->getTimeFor(mVehicleDataProvider->updated()));
-    auto cam = createCooperativeAwarenessMessage(*mVehicleDataProvider, genDeltaTimeMod);
+    auto cam = createCooperativeAwarenessMessage(*mVehicleDataProvider, genDeltaTimeMod, recTime);
     mLastCamPosition = mVehicleDataProvider->position();
     mLastCamSpeed = mVehicleDataProvider->speed();
     mLastCamHeading = mVehicleDataProvider->heading();
@@ -279,7 +280,7 @@ void CaService::sendCam(const SimTime& T_now, const SimTime& T_elapsed)
     request.gn.traffic_class.tc_id(static_cast<unsigned>(dcc::Profile::DP2));
     request.gn.communication_profile = geonet::CommunicationProfile::ITS_G5;
 
-    if (SIMTIME_DBL(simTime()) > recTime) {
+    if (simTime().dbl() > recTime) {
         // The LLDM contains encoded 10^-7 degree coordinates.
         const double myLat = mVehicleDataProvider->latitude() / vanetza::units::degree;
         const double myLon = mVehicleDataProvider->longitude() / vanetza::units::degree;
@@ -362,14 +363,14 @@ SimTime CaService::whenWillGateOpen()
     return dccDelay;
 }
 
-vanetza::asn1::Cam createCooperativeAwarenessMessage(const VehicleDataProvider& vdp, uint16_t genDeltaTime)
+vanetza::asn1::Cam createCooperativeAwarenessMessage(const VehicleDataProvider& vdp, uint16_t genDeltaTime, double recTime)
 {
     vanetza::asn1::Cam message;
     ItsPduHeader_t& header = (*message).header;
     header.protocolVersion = 2;
     long double myX = round(vdp.longitude(), microdegree) * Longitude_oneMicrodegreeEast;
     long double myY = round(vdp.latitude(), microdegree) * Latitude_oneMicrodegreeNorth;
-    if (SIMTIME_DBL(simTime()) > recTime) {
+    if (simTime().dbl() > recTime) {
         header.messageID = messageCounter;
         messageID = messageCounter;
         ++messageCounter;

@@ -83,9 +83,10 @@ class CaService : public ItsG5BaseService
 		int flagProcedence = 0;
 		bool flagTxd = true;
 		bool tgoExtension = false;
+		double recTime = 0.0;
 };
 
-vanetza::asn1::Cam createCooperativeAwarenessMessage(const VehicleDataProvider&, uint16_t genDeltaTime);
+vanetza::asn1::Cam createCooperativeAwarenessMessage(const VehicleDataProvider&, uint16_t genDeltaTime, double recTime);
 void addLowFrequencyContainer(vanetza::asn1::Cam&, unsigned pathHistoryLength = 0);
 
 } // namespace artery
