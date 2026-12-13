@@ -30,19 +30,13 @@
 #include <tuple>
 #include <type_traits>
 #include <iostream> //OAM
-#include <stdio.h> //OAM
-#include <cstring> //OAM
 #include <vanetza/dcc/transmission.hpp> //OAM
 #include <vanetza/dcc/limeric.hpp> // OAM intento por traer tgo
 #include <vanetza/dcc/limeric_budget.hpp> // OAM intento por traer tgo
 #include <vanetza/dcc/transmit_rate_control.hpp> // OAM intento por traer tgo
 #include <vanetza/dcc/fot.hpp> // OAM intento por traer tgo
-#include <boost/units/systems/si/prefixes.hpp> // OAM
 
 int routerCounter = -1;
-//vanetza::Clock::time_point fotArray[4000];
-FILE *fileRouter;
-int headerFlagRouter = 0;
 
 using namespace vanetza::units::si;
 
@@ -175,14 +169,6 @@ Router::Router(Runtime& rt, const MIB& mib) :
     m_gbc_memory.capacity(m_mib.vanetzaGbcMemoryCapacity);
     routerCounter++;
     routerId = routerCounter;
-    if (headerFlagRouter == 0){
-        fileRouter = fopen("Router.csv", "w");
-        fprintf(fileRouter, "%s,%s,%s,%s,%s,%s,%s,%s,%s\n","id","seq","dec","raw_t","raw_tgo","d_sender","d_self","d_self_sender","raw_timeout");
-        headerFlagRouter = 1;
-        fclose(fileRouter);
-    }
-   
-
 }
 
 Router::~Router()
@@ -640,7 +626,7 @@ NextHop Router::forwarding_algorithm_selection(PendingPacketForwarding&& packet,
                 nh.transmit(std::move(packet), cBroadcastMacAddress);
                 break;
             case BroadcastForwarding::CBF:
-                nh = area_contention_based_forwarding(std::move(packet), ll ? &ll->sender : nullptr, ll);
+                nh = area_contention_based_forwarding(std::move(packet), ll ? &ll->sender : nullptr);
                 break;
             case BroadcastForwarding::Advanced:
                 nh = area_advanced_forwarding(std::move(packet), ll);
@@ -882,102 +868,58 @@ NextHop Router::non_area_contention_based_forwarding(PendingPacketForwarding&& p
     return nh;
 }
 
-NextHop Router::area_contention_based_forwarding(PendingPacketForwarding&& packet, const MacAddress* sender, const LinkLayer* ll)
+NextHop Router::area_contention_based_forwarding(PendingPacketForwarding&& packet, const MacAddress* sender)
 {
-    using vanetza::units::degrees;
-    using boost::units::si::kilo;
-    using boost::units::si::milli;
-
-    const auto milliseconds = milli * seconds;
-
     NextHop nh;
-  
-    const GeoBroadcastHeader& gbc = packet.pdu().extended();
-    auto safety_copy = packet.duplicate();
-    const GeoBroadcastHeader& safety_gbc = safety_copy.pdu().extended();
 
-    auto loc_sender = sender ? m_location_table.get_position(*sender) : NULL;
-    auto loc_self = m_local_position_vector.position();
-    auto loc_source = gbc.source_position.position();
+    const GeoBroadcastHeader& gbc = packet.pdu().extended();
+    const auto* loc_sender = sender ? m_location_table.get_position(*sender) : nullptr;
+    const auto loc_self = m_local_position_vector.position();
+    const auto loc_source = gbc.source_position.position();
 
     units::Length dist_sender = 0;
     units::Length dist_self_sender = 0;
-    units::Length dist_zero = 0;
     Clock::duration newTimeout = Clock::duration::zero();
-    Clock::duration vectorTimeout = Clock::duration::zero();
 
-    if(loc_sender){
-        dist_sender = distance(loc_source,loc_sender->position());
-        dist_self_sender = distance(loc_sender->position(),loc_self);
+    if (loc_sender) {
+        dist_sender = distance(loc_source, loc_sender->position());
+        dist_self_sender = distance(loc_sender->position(), loc_self);
         newTimeout = clock_cast(timeout_cbf(*sender));
     }
-    units::Length dist_self = distance(loc_source,loc_self);
+    const units::Length dist_self = distance(loc_source, loc_self);
 
-    int flagRemove = 0;
-    int flagSelf = 0;
-    if (dist_self < dist_sender){
-        if (dist_self_sender < dist_sender){
-            flagRemove = 1;
-        }
+    bool remove_packet = false;
+    if (dist_self < dist_sender && dist_self_sender < dist_sender) {
+        remove_packet = true;
     }
-    if(dist_self == dist_zero){
-        flagRemove = 1;
-        flagSelf = 1;
+    if (dist_self == 0.0 * units::si::meter) {
+        remove_packet = true;
     }
 
     const auto cbf_id = identifier(gbc.source_position.gn_addr, gbc.sequence_number);
-    //detect_duplicate_packet(gbc.source_position.gn_addr, gbc.sequence_number)
-    int decision = 0;
     if (!sender) {
-        decision = 1;
-        m_cbf_buffer.add(CbfPacket { std::move(packet.duplicate()), cBroadcastMacAddress }, clock_cast(m_mib.itsGnCbfMaxTime));// OAM 
+        m_cbf_buffer.add(CbfPacket { std::move(packet.duplicate()), cBroadcastMacAddress }, clock_cast(m_mib.itsGnCbfMaxTime));
         nh.transmit(std::move(packet), cBroadcastMacAddress);
-        
-        detect_duplicate_packet(gbc.source_position.gn_addr, gbc.sequence_number);//OAM
-    } else if (m_cbf_buffer.remove_hopcount_distance(cbf_id,flagRemove,newTimeout)|| m_cbf_buffer.counter(cbf_id) >= m_mib.vanetzaCbfMaxCounter) {
-    //} else if (m_cbf_buffer.remove_hopcount(cbf_id,packet.pdu().basic().hop_limit)|| m_cbf_buffer.counter(cbf_id) >= m_mib.vanetzaCbfMaxCounter) {
-    //} else if (m_cbf_buffer.remove(cbf_id)|| m_cbf_buffer.counter(cbf_id) >= m_mib.vanetzaCbfMaxCounter) {
-       decision = 2 + flagRemove - flagSelf;
-        nh.discard(); 
+
+        detect_duplicate_packet(gbc.source_position.gn_addr, gbc.sequence_number);
+    } else if (m_cbf_buffer.remove_hopcount_distance(cbf_id, remove_packet, newTimeout) ||
+               m_cbf_buffer.counter(cbf_id) >= m_mib.vanetzaCbfMaxCounter) {
+        nh.discard();
     } else {
-    //OAM BEGIN
-        if (detect_duplicate_packet(gbc.source_position.gn_addr, gbc.sequence_number)){
-            decision = 4;
+        if (detect_duplicate_packet(gbc.source_position.gn_addr, gbc.sequence_number)) {
             nh.discard();
         } else {
-            decision = 5;
-            const units::Duration timeout = timeout_cbf(*sender); // OAM original
-            Clock::duration maxtimeout = clock_cast(m_mib.itsGnCbfMaxTime);
+            const units::Duration timeout = timeout_cbf(*sender);
             Clock::duration fot = fotArray[routerId] - m_runtime.now();
-            Clock::duration epsilon = clock_cast(5 * milliseconds);
             if (m_runtime.now() >= fotArray[routerId]) {
                 fot = Clock::duration::zero();
             }
-            Clock::duration tout = clock_cast(timeout);
-            //Clock::duration fot_tout = std::min(std::max(fot,tout),maxtimeout);
-            //Clock::duration fot_tout = std::max(fot + epsilon,tout);
-            Clock::duration fot_tout = std::max(fot,tout);
-            if (fot > tout){
-                std::cout << "FoT\n";
-                decision = 6;
-            } else {
-                std::cout << "Timeout\n";
-            }
-            /**/
-            
-            //m_cbf_buffer.add(CbfPacket { std::move(packet), *sender }, clock_cast(timeout));// OAM original
-            m_cbf_buffer.add(CbfPacket { std::move(packet), *sender }, fot_tout);// OAM con fot
-            nh.buffer();// OAM original
-
-        }//OAM END
-    
-    
+            const Clock::duration timeout_duration = clock_cast(timeout);
+            const Clock::duration contention_timeout = std::max(fot, timeout_duration);
+            m_cbf_buffer.add(CbfPacket { std::move(packet), *sender }, contention_timeout);
+            nh.buffer();
+        }
     }
-
-
-    fileRouter = fopen("Router.csv","a");
-    fprintf(fileRouter, "%i,%li,%i,%li,%lu,%g,%g,%g,%li\n", routerId, gbc.sequence_number, decision, m_runtime.now(), fotArray[routerId],dist_sender.value(),dist_self.value(),dist_self_sender.value(),m_runtime.now()+vectorTimeout);
-    fclose(fileRouter);
 
     return nh;
 }

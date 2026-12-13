@@ -6,7 +6,6 @@
 #include <vanetza/units/time.hpp>
 #include <cassert>
 #include <iterator>
-#include <iostream>
 #include <vanetza/dcc/fot.hpp> // OAM intento por traer tgo
 #include <vanetza/units/frequency.hpp>
 #include <vanetza/units/length.hpp>
@@ -14,13 +13,6 @@
 
 int cbfNodeCounter = -1;
 vanetza::Clock::time_point fotArray[4000];
-
-int countTrue = 0;
-int countRealTrue = 0;
-int countFakeFalse = 0;
-
-FILE *fileBuffer;
-
 
 namespace vanetza
 {
@@ -89,7 +81,6 @@ bool CbfPacketBuffer::remove(const Identifier& id)
     auto& id_map = m_timers.right;
     auto found = id_map.find(id);
     if (found != id_map.end()) {
-        std::cout << " True: " << ++countRealTrue << "\n";
         auto& packet = found->info;
         m_stored_bytes -= packet->length();
         m_counter->remove(id);
@@ -113,14 +104,12 @@ bool CbfPacketBuffer::remove_hopcount(const Identifier& id, uint8_t newHopCount)
         // OAM Obtener el hop limit del paquete existente
         uint8_t currentHopCount = packet->hop_limit();
         if (currentHopCount>newHopCount){
-            std::cout << "True: " << ++countFakeFalse << " Fake True:" << countTrue << "\n";
             m_stored_bytes -= packet->length();
             m_counter->remove(id);
             m_packets.erase(packet);
             remove_timer(m_timers.project_left(found));
             packet_dropped = true;
         } else {
-            std::cout << "True: " << countFakeFalse << " Fake True:" << ++countTrue << "\n";
             packet_dropped = true;
         }
     }
@@ -129,42 +118,28 @@ bool CbfPacketBuffer::remove_hopcount(const Identifier& id, uint8_t newHopCount)
     return packet_dropped;
 }
 
-bool CbfPacketBuffer::remove_hopcount_distance(const Identifier& id, int flagRemove, Clock::duration newTimeout)
+bool CbfPacketBuffer::remove_hopcount_distance(const Identifier& id, bool remove_packet, Clock::duration new_timeout)
 {
-    bool packet_dropped = false;
-    
-    int decision = 0;
     auto& id_map = m_timers.right;
     auto found = id_map.find(id);
     if (found != id_map.end()) {
         auto& packet = found->info;
-        // OAM Obtener el hop limit del paquete existente
-        uint8_t currentHopCount = packet->hop_limit();
-        if (flagRemove == 1){
-            std::cout << "Node: " << nodeCounter << " True: " << ++countFakeFalse << " Fake True:" << countTrue <<  "\n";
+        if (remove_packet) {
             m_stored_bytes -= packet->length();
             m_counter->remove(id);
             m_packets.erase(packet);
             remove_timer(m_timers.project_left(found));
-            decision = 1;
-            packet_dropped = true;
         } else {
-            std::cout << "Node: " << nodeCounter << " True: " << countFakeFalse << " Fake True:" << ++countTrue << "\n";
-            decision = 2;
-            if (newTimeout > Clock::duration::zero()){
-                update(id,newTimeout);
-                std::cout << "Node: " << nodeCounter << " Updated Timeout\n";
-                decision = 3;
-            }        
-            packet_dropped = true;
+            if (new_timeout > Clock::duration::zero()) {
+                update(id, new_timeout);
+            }
         }
-        /*fileBuffer = fopen("Hopcount.csv","a");
-        fprintf(fileBuffer, "%i,%lu,%i,%lu,%lu\n", nodeCounter, m_runtime.now(), decision, m_runtime.now()+newTimeout, packet->first_rec);
-        fclose(fileBuffer);*/
+        assert(m_packets.size() == m_timers.size());
+        return true;
     }
 
     assert(m_packets.size() == m_timers.size());
-    return packet_dropped;
+    return false;
 }
 
 void CbfPacketBuffer::remove_timer(typename timer_bimap::left_map::iterator timer_it)
@@ -321,51 +296,26 @@ void CbfPacketBuffer::flush()
 {
     // fetch all expired timers
     const Timer now { m_runtime, std::chrono::seconds(0) };
-    // OAM Establecemos que punto de tiempo es mayor y buscamos la diferencia contra now y agregamos epsilon
     Clock::duration fot = std::max(fotArray[nodeCounter],m_runtime.now()) - m_runtime.now();
-    //if(fot > Clock::duration::zero()){
-    //    fot = fot + std::chrono::milliseconds(5);
-    //}
-    // OAM declaramos el temporizador que servira para el limite superior
     const Timer nowFot { m_runtime, fot };
-    //auto end = m_timers.left.upper_bound(now); // Original
     auto endFot = m_timers.left.upper_bound(nowFot);
-    // OAM For para aumentar los timers
-    int valid = -1;
-    int stillValid = -1;
-    int enteredFor1 = 0;
-    int enteredFor2 = 0;
     for (auto it = m_timers.left.begin(); it != endFot; ++it) {
-        enteredFor1 = 1;
         const Timer& timer = it->first;
         CbfPacket& packet = *it->info;
         bool valid_packet = reduce_lifetime(timer, packet);
         if (valid_packet) {
-            valid = 1;
             update_fot(it->second,fot);
-        } else {
-            valid = 0;
         }
     }
-    // OAM End
-
-
-    // OAM CODIGO FoT AUMENTADO
-
-    //
-    auto end = m_timers.left.upper_bound(now); // OAM
+    auto end = m_timers.left.upper_bound(now);
     for (auto it = m_timers.left.begin(); it != end;) {
         // reduce LT by queuing time
-        enteredFor2 = 1;//OAM
         const Timer& timer = it->first;
         CbfPacket& packet = *it->info;
         bool valid_packet = reduce_lifetime(timer, packet);
         m_stored_bytes -= packet.length();
         if (valid_packet) {
-            stillValid = 1;
             m_timer_callback(std::move(packet).packet());
-        } else {
-            stillValid = 0;
         }
 
         m_counter->remove(it->second);
@@ -376,11 +326,6 @@ void CbfPacketBuffer::flush()
     if (!m_timers.empty()) {
         schedule_timer();
     }
-
-
-    /*rintf(fileBuffer, "%i,%lu,%li,%li,%i,%i,%i,%i\n", nodeCounter, m_runtime.now(), now.expiry, nowFot.expiry, enteredFor1, valid, enteredFor2, stillValid);
-    fclose(fileBuffer);*/
-
 }
 
 bool CbfPacketBuffer::reduce_lifetime(const Timer& timer, CbfPacket& packet) const

@@ -225,6 +225,23 @@ TEST_F(CbfPacketBufferTest, next_timer_expiry)
     EXPECT_EQ(milliseconds(1900), runtime.next() - runtime.now());
 }
 
+TEST_F(CbfPacketBufferTest, remove_hopcount_distance)
+{
+    CbfPacketBuffer buffer(runtime, callback(), counter(), 8192);
+    const auto addr = Address {{1, 1, 1, 1, 1, 1}};
+    auto packet = create_packet(addr.mid(), 8);
+    const auto id = identifier(addr, SequenceNumber(8));
+
+    buffer.add(std::move(packet), milliseconds(400));
+    EXPECT_TRUE(buffer.remove_hopcount_distance(id, true, milliseconds(100)));
+    EXPECT_FALSE(buffer.find(id));
+
+    buffer.add(create_packet(addr.mid(), 8), milliseconds(400));
+    EXPECT_TRUE(buffer.remove_hopcount_distance(id, false, milliseconds(100)));
+    EXPECT_TRUE(buffer.find(id));
+    EXPECT_EQ(milliseconds(100), runtime.next() - runtime.now());
+}
+
 TEST_F(CbfPacketBufferTest, remove_sequence_number)
 {
     CbfPacketBuffer buffer(runtime, callback(), counter(), 8192);
