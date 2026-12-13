@@ -22,7 +22,7 @@ simple ExampleService like ItsG5Service
         // --------------------------------------------------
 
         // Exponentially distributed inter-message interval
-        volatile double genRate = exponential(0.025);
+        volatile double genRate = exponential(0.100);
 
         // Message size in bytes
         int messageSize = default(320);

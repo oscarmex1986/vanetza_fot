@@ -1620,7 +1620,9 @@ src/artery/CMakeFiles/core.dir/application/ExampleService.cc.o
  ../extern/vanetza/vanetza/security/validity_restriction.hpp
  ../extern/vanetza/vanetza/units/acceleration.hpp
  ../extern/vanetza/vanetza/units/angle.hpp
+ ../extern/vanetza/vanetza/units/angular_velocity.hpp
  ../extern/vanetza/vanetza/units/area.hpp
+ ../extern/vanetza/vanetza/units/curvature.hpp
  ../extern/vanetza/vanetza/units/frequency.hpp
  ../extern/vanetza/vanetza/units/length.hpp
  ../extern/vanetza/vanetza/units/time.hpp
@@ -1640,6 +1642,8 @@ src/artery/CMakeFiles/core.dir/application/ExampleService.cc.o
  ../src/artery/application/Timer.h
  ../src/artery/application/TransportDescriptor.h
  ../src/artery/application/TransportDispatcher.h
+ ../src/artery/application/VehicleDataProvider.h
+ ../src/artery/application/VehicleKinematics.h
  ../src/artery/networking/IDccEntity.h
  ../src/artery/traci/VehicleController.h
  ../src/artery/traci/VehicleType.h
@@ -5247,7 +5251,9 @@ src/artery/CMakeFiles/core.dir/application/PeriodicService.cc.o
  ../extern/vanetza/vanetza/security/validity_restriction.hpp
  ../extern/vanetza/vanetza/units/acceleration.hpp
  ../extern/vanetza/vanetza/units/angle.hpp
+ ../extern/vanetza/vanetza/units/angular_velocity.hpp
  ../extern/vanetza/vanetza/units/area.hpp
+ ../extern/vanetza/vanetza/units/curvature.hpp
  ../extern/vanetza/vanetza/units/frequency.hpp
  ../extern/vanetza/vanetza/units/length.hpp
  ../extern/vanetza/vanetza/units/time.hpp
@@ -5267,6 +5273,8 @@ src/artery/CMakeFiles/core.dir/application/PeriodicService.cc.o
  ../src/artery/application/Timer.h
  ../src/artery/application/TransportDescriptor.h
  ../src/artery/application/TransportDispatcher.h
+ ../src/artery/application/VehicleDataProvider.h
+ ../src/artery/application/VehicleKinematics.h
  ../src/artery/networking/IDccEntity.h
  ../src/artery/traci/VehicleController.h
  ../src/artery/traci/VehicleType.h

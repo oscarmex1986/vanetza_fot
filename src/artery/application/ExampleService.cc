@@ -153,7 +153,7 @@ int ExampleService::loadBalancing(std::vector<int> channels) {
     return selected;
 }
 // Pick the smallest score; break equal-score ties using CBR, then the OMNeT++ RNG.
-static int chooseBest(const std::vector<int>& channels,
+static int chooseBest(ExampleService* self, const std::vector<int>& channels,
                       const std::vector<double>& scores, bool useCbr) {
     if (channels.empty()) return -1;
     double bestScore = std::numeric_limits<double>::max();
@@ -166,17 +166,17 @@ static int chooseBest(const std::vector<int>& channels,
             ties.clear(); ties.push_back(channels[i]);
         } else if (scores[i] == bestScore && cbr == bestCbr) ties.push_back(channels[i]);
     }
-    return ties[intuniform(0, static_cast<int>(ties.size()) - 1)];
+    return ties[intuniform(self->getRNG(0),0, static_cast<int>(ties.size()) - 1)];
 }
 int ExampleService::minCBR(std::vector<int> channels) {
     std::vector<double> scores;
     for (int ch : channels) scores.push_back(getCbr(ch));
-    return chooseBest(channels, scores, false);
+    return chooseBest(this,channels, scores, false);
 }
 int ExampleService::minTRC(std::vector<int> channels) {
     std::vector<double> scores;
     for (int ch : channels) scores.push_back(genInterval(ch, ch == 180 ? tcPrim : tcAlt).dbl());
-    return chooseBest(channels, scores, false);
+    return chooseBest(this,channels, scores, false);
 }
 int ExampleService::calis(std::vector<int> channels) {
     std::vector<double> scores;
@@ -184,7 +184,7 @@ int ExampleService::calis(std::vector<int> channels) {
         int tc = ch == 180 ? tcPrim : tcAlt;
         scores.push_back((getQueueOccupancy(ch, tc) + 1.0) * genInterval(ch, tc).dbl() + genGot(ch, tc).dbl());
     }
-    return chooseBest(channels, scores, true);
+    return chooseBest(this,channels, scores, true);
 }
 int ExampleService::qalis(std::vector<int> channels) {
     std::vector<double> scores;
@@ -192,7 +192,7 @@ int ExampleService::qalis(std::vector<int> channels) {
         int tc = ch == 180 ? tcPrim : tcAlt;
         scores.push_back((getWeighedQueueOccupancy(ch, tc) + 1.0) * genInterval(ch, tc).dbl() + genGot(ch, tc).dbl());
     }
-    return chooseBest(channels, scores, true);
+    return chooseBest(this,channels, scores, true);
 }
 int ExampleService::minWq(std::vector<int> channels) {
     std::vector<double> scores;
@@ -218,7 +218,7 @@ int ExampleService::minWq(std::vector<int> channels) {
         }
         scores.push_back(score);
     }
-    return chooseBest(channels, scores, true);
+    return chooseBest(this,channels, scores, true);
 }
 int ExampleService::seqFillCBR(std::vector<int> channels) {
     if (channels.empty()) return -1;

@@ -1619,7 +1619,9 @@ src/artery/CMakeFiles/core.dir/application/ExampleService.cc.o: ../extern/vanetz
 src/artery/CMakeFiles/core.dir/application/ExampleService.cc.o: ../extern/vanetza/vanetza/security/validity_restriction.hpp
 src/artery/CMakeFiles/core.dir/application/ExampleService.cc.o: ../extern/vanetza/vanetza/units/acceleration.hpp
 src/artery/CMakeFiles/core.dir/application/ExampleService.cc.o: ../extern/vanetza/vanetza/units/angle.hpp
+src/artery/CMakeFiles/core.dir/application/ExampleService.cc.o: ../extern/vanetza/vanetza/units/angular_velocity.hpp
 src/artery/CMakeFiles/core.dir/application/ExampleService.cc.o: ../extern/vanetza/vanetza/units/area.hpp
+src/artery/CMakeFiles/core.dir/application/ExampleService.cc.o: ../extern/vanetza/vanetza/units/curvature.hpp
 src/artery/CMakeFiles/core.dir/application/ExampleService.cc.o: ../extern/vanetza/vanetza/units/frequency.hpp
 src/artery/CMakeFiles/core.dir/application/ExampleService.cc.o: ../extern/vanetza/vanetza/units/length.hpp
 src/artery/CMakeFiles/core.dir/application/ExampleService.cc.o: ../extern/vanetza/vanetza/units/time.hpp
@@ -1639,6 +1641,8 @@ src/artery/CMakeFiles/core.dir/application/ExampleService.cc.o: ../src/artery/ap
 src/artery/CMakeFiles/core.dir/application/ExampleService.cc.o: ../src/artery/application/Timer.h
 src/artery/CMakeFiles/core.dir/application/ExampleService.cc.o: ../src/artery/application/TransportDescriptor.h
 src/artery/CMakeFiles/core.dir/application/ExampleService.cc.o: ../src/artery/application/TransportDispatcher.h
+src/artery/CMakeFiles/core.dir/application/ExampleService.cc.o: ../src/artery/application/VehicleDataProvider.h
+src/artery/CMakeFiles/core.dir/application/ExampleService.cc.o: ../src/artery/application/VehicleKinematics.h
 src/artery/CMakeFiles/core.dir/application/ExampleService.cc.o: ../src/artery/networking/IDccEntity.h
 src/artery/CMakeFiles/core.dir/application/ExampleService.cc.o: ../src/artery/traci/VehicleController.h
 src/artery/CMakeFiles/core.dir/application/ExampleService.cc.o: ../src/artery/traci/VehicleType.h
@@ -5246,7 +5250,9 @@ src/artery/CMakeFiles/core.dir/application/PeriodicService.cc.o: ../extern/vanet
 src/artery/CMakeFiles/core.dir/application/PeriodicService.cc.o: ../extern/vanetza/vanetza/security/validity_restriction.hpp
 src/artery/CMakeFiles/core.dir/application/PeriodicService.cc.o: ../extern/vanetza/vanetza/units/acceleration.hpp
 src/artery/CMakeFiles/core.dir/application/PeriodicService.cc.o: ../extern/vanetza/vanetza/units/angle.hpp
+src/artery/CMakeFiles/core.dir/application/PeriodicService.cc.o: ../extern/vanetza/vanetza/units/angular_velocity.hpp
 src/artery/CMakeFiles/core.dir/application/PeriodicService.cc.o: ../extern/vanetza/vanetza/units/area.hpp
+src/artery/CMakeFiles/core.dir/application/PeriodicService.cc.o: ../extern/vanetza/vanetza/units/curvature.hpp
 src/artery/CMakeFiles/core.dir/application/PeriodicService.cc.o: ../extern/vanetza/vanetza/units/frequency.hpp
 src/artery/CMakeFiles/core.dir/application/PeriodicService.cc.o: ../extern/vanetza/vanetza/units/length.hpp
 src/artery/CMakeFiles/core.dir/application/PeriodicService.cc.o: ../extern/vanetza/vanetza/units/time.hpp
@@ -5266,6 +5272,8 @@ src/artery/CMakeFiles/core.dir/application/PeriodicService.cc.o: ../src/artery/a
 src/artery/CMakeFiles/core.dir/application/PeriodicService.cc.o: ../src/artery/application/Timer.h
 src/artery/CMakeFiles/core.dir/application/PeriodicService.cc.o: ../src/artery/application/TransportDescriptor.h
 src/artery/CMakeFiles/core.dir/application/PeriodicService.cc.o: ../src/artery/application/TransportDispatcher.h
+src/artery/CMakeFiles/core.dir/application/PeriodicService.cc.o: ../src/artery/application/VehicleDataProvider.h
+src/artery/CMakeFiles/core.dir/application/PeriodicService.cc.o: ../src/artery/application/VehicleKinematics.h
 src/artery/CMakeFiles/core.dir/application/PeriodicService.cc.o: ../src/artery/networking/IDccEntity.h
 src/artery/CMakeFiles/core.dir/application/PeriodicService.cc.o: ../src/artery/traci/VehicleController.h
 src/artery/CMakeFiles/core.dir/application/PeriodicService.cc.o: ../src/artery/traci/VehicleType.h
