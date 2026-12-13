@@ -14,6 +14,7 @@ class LimericDccEntity : public DccEntityBase
 public:
     void finish() override;
     vanetza::dcc::TransmitRateThrottle* getTransmitRateThrottle() override;
+    vanetza::Clock::time_point get_contention_based_forwarding_time() const override;
 
 protected:
     void initializeTransmitRateControl() override;

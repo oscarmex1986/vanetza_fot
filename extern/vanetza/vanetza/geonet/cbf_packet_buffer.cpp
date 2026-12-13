@@ -6,13 +6,9 @@
 #include <vanetza/units/time.hpp>
 #include <cassert>
 #include <iterator>
-#include <vanetza/dcc/fot.hpp> // OAM intento por traer tgo
 #include <vanetza/units/frequency.hpp>
 #include <vanetza/units/length.hpp>
 #include <vanetza/units/time.hpp>
-
-int cbfNodeCounter = -1;
-vanetza::Clock::time_point fotArray[4000];
 
 namespace vanetza
 {
@@ -64,14 +60,21 @@ CbfPacketBuffer::CbfPacketBuffer(Runtime& rt, TimerCallback cb, std::unique_ptr<
     m_runtime(rt), m_counter(std::move(cnt)),
     m_capacity_bytes(bytes), m_stored_bytes(0),
     m_timer_callback(cb)
-{
-    cbfNodeCounter = cbfNodeCounter + 1;
-    nodeCounter = cbfNodeCounter;
-}
+{}
 
 CbfPacketBuffer::~CbfPacketBuffer()
 {
     m_runtime.cancel(this);
+}
+
+void CbfPacketBuffer::set_contention_based_forwarding_time_provider(TimePointProvider provider)
+{
+    m_contention_time_provider = std::move(provider);
+}
+
+Clock::time_point CbfPacketBuffer::contention_based_forwarding_time() const
+{
+    return m_contention_time_provider ? m_contention_time_provider() : Clock::time_point {};
 }
 
 bool CbfPacketBuffer::remove(const Identifier& id)
@@ -237,11 +240,15 @@ void CbfPacketBuffer::update(const Identifier& id, Clock::duration timeout)
     auto& id_map = m_timers.right;
     auto found = id_map.find(id);
     if (found != id_map.end()) {
+        const auto first_expiry = m_timers.left.begin()->first.expiry;
         const Timer& timer = found->second;
         CbfPacket& cbf_packet = *found->info;
         reduce_lifetime(timer, cbf_packet);
         id_map.replace_data(found, Timer { m_runtime, timeout});
         m_counter->increment(id);
+        if (m_timers.left.begin()->first.expiry != first_expiry) {
+            schedule_timer();
+        }
     }
 }
 
@@ -296,7 +303,7 @@ void CbfPacketBuffer::flush()
 {
     // fetch all expired timers
     const Timer now { m_runtime, std::chrono::seconds(0) };
-    Clock::duration fot = std::max(fotArray[nodeCounter],m_runtime.now()) - m_runtime.now();
+    const Clock::duration fot = std::max(contention_based_forwarding_time(), m_runtime.now()) - m_runtime.now();
     const Timer nowFot { m_runtime, fot };
     auto endFot = m_timers.left.upper_bound(nowFot);
     for (auto it = m_timers.left.begin(); it != endFot; ++it) {
@@ -332,21 +339,6 @@ bool CbfPacketBuffer::reduce_lifetime(const Timer& timer, CbfPacket& packet) con
 {
     const auto queuing_time = m_runtime.now() - timer.start;
     return packet.reduce_lifetime(queuing_time) > Clock::duration::zero();
-}
-
-bool CbfPacketBuffer::reduce_lifetime_fot(const Timer& timer, CbfPacket& packet) const
-{
-    const auto queuing_time = m_runtime.now() - timer.start;
-        if(timer.expiry < fotArray[nodeCounter]){
-            const auto fot = std::max(m_runtime.now(),fotArray[nodeCounter]) - m_runtime.now();
-            packet.reduce_lifetime(-fot);
-            return true;
-        } else {
-            return packet.reduce_lifetime(queuing_time) > Clock::duration::zero();
-        }
-
-        
-    
 }
 
 void CbfPacketBuffer::schedule_timer()

@@ -25,6 +25,7 @@ public:
     Clock::duration delay(const Transmission&) override;
     Clock::duration interval(const Transmission&) override;
     void notify(const Transmission&) override;
+    Clock::time_point next_transmission_time() const;
 
     /**
      * Update TRC limits.

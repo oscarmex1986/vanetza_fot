@@ -48,6 +48,17 @@ TEST_F(LimericBudgetTest, init)
     EXPECT_EQ(milliseconds(0), budget.delay());
 }
 
+TEST_F(LimericBudgetTest, next_transmission_time)
+{
+    EXPECT_EQ(Clock::time_point {}, budget.next_transmission_time());
+    EXPECT_EQ(milliseconds(0), budget.delay());
+    EXPECT_EQ(runtime.now(), budget.next_transmission_time());
+
+    budget.notify(milliseconds(2));
+    EXPECT_EQ(milliseconds(100), budget.delay());
+    EXPECT_EQ(runtime.now() + milliseconds(100), budget.next_transmission_time());
+}
+
 TEST_F(LimericBudgetTest, notify)
 {
     budget.notify(milliseconds(2));

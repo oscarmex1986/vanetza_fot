@@ -11,6 +11,7 @@
 #include <boost/bimap/unordered_set_of.hpp>
 #include <boost/optional/optional.hpp>
 #include <cstddef>
+#include <functional>
 #include <list>
 #include <memory>
 //OAM
@@ -92,6 +93,7 @@ class CbfPacketBuffer
 {
 public:
     using TimerCallback = std::function<void(PendingPacket<GbcPdu>&&)>;
+    using TimePointProvider = std::function<Clock::time_point()>;
     using Identifier = CbfPacketIdentifier;
 
     /**
@@ -103,6 +105,9 @@ public:
      */
     CbfPacketBuffer(Runtime& rt, TimerCallback cb, std::unique_ptr<CbfCounter> cnt, std::size_t bytes);
     ~CbfPacketBuffer();
+
+    void set_contention_based_forwarding_time_provider(TimePointProvider);
+    Clock::time_point contention_based_forwarding_time() const;
 
     /**
      * Enqueue a packet and start an associated timer expiring after timeout
@@ -199,7 +204,6 @@ private:
      * \return true if packet remains valid, false if end of lifetime is reached
      */
     bool reduce_lifetime(const Timer&, CbfPacket&) const;
-    bool reduce_lifetime_fot(const Timer&, CbfPacket&) const;
 
     std::list<CbfPacket> m_packets;
     timer_bimap m_timers;
@@ -208,9 +212,9 @@ private:
     const std::size_t m_capacity_bytes;
     std::size_t m_stored_bytes;
     TimerCallback m_timer_callback;
+    TimePointProvider m_contention_time_provider;
     Identifier lastPacket;
     units::Length lastDistance;
-    int nodeCounter;
 
 };
 

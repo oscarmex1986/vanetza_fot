@@ -19,6 +19,11 @@ vanetza::dcc::TransmitRateThrottle* LimericDccEntity::getTransmitRateThrottle()
     return notNullPtr(mTransmitRateControl);
 }
 
+vanetza::Clock::time_point LimericDccEntity::get_contention_based_forwarding_time() const
+{
+    return mTransmitRateControl ? mTransmitRateControl->next_transmission_time() : vanetza::Clock::time_point {};
+}
+
 vanetza::dcc::TransmitRateControl* LimericDccEntity::getTransmitRateControl()
 {
     return notNullPtr(mTransmitRateControl);

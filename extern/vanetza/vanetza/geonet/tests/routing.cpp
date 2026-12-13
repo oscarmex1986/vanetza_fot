@@ -532,6 +532,47 @@ TEST_P(Routing, forwarding_selection_inaccurate_position)
     EXPECT_EQ(cars[0], net.get_interface(cars[3])->last_request.destination);
 }
 
+TEST_P(Routing, non_area_cbf_resets_timer_for_non_optimal_forwarder)
+{
+    net.get_mib().itsGnNonAreaForwardingAlgorithm = UnicastForwarding::CBF;
+    net.set_position(cars[5], CartesianPosition(15.0_m, -1.0_m));
+    net.advance_time(std::chrono::seconds(5));
+    net.reset_counters();
+
+    GbcDataRequest gbc_request(net.get_mib(), aid::IPV6_ROUTING);
+    gbc_request.destination = circle_dest_area(1.0_m, -20.0_m, 0.0_m);
+    gbc_request.upper_protocol = UpperProtocol::IPv6;
+    ASSERT_TRUE(net.get_router(cars[1])->request(gbc_request, create_packet()).accepted());
+
+    auto& source_interface = *net.get_interface(cars[1]);
+    ASSERT_TRUE(source_interface.last_packet);
+    const ChunkPacket source_packet(*source_interface.last_packet);
+    const dcc::DataRequest source_request = source_interface.last_request;
+    net.dispatch();
+
+    const auto packet_id = identifier(Address { cars[1] }, SequenceNumber(0));
+    auto& receiver_buffer = net.get_router(cars[0])->get_cbf_buffer();
+    ASSERT_TRUE(receiver_buffer.find(packet_id));
+    const auto initial_expiry = net.get_host(cars[0])->runtime.next();
+
+    net.get_interface(cars[5])->request(
+        source_request, std::unique_ptr<ChunkPacket> { new ChunkPacket(source_packet) });
+    net.dispatch();
+
+    ASSERT_TRUE(receiver_buffer.find(packet_id));
+    const auto reset_expiry = net.get_host(cars[0])->runtime.next();
+    EXPECT_LT(reset_expiry, initial_expiry);
+
+    net.advance_time(reset_expiry - net.get_host(cars[0])->runtime.now());
+    EXPECT_EQ(1, net.get_interface(cars[0])->requests);
+    EXPECT_FALSE(receiver_buffer.find(packet_id));
+
+    net.get_interface(cars[5])->transmit();
+    net.dispatch();
+    EXPECT_EQ(1, net.get_interface(cars[0])->requests);
+    EXPECT_FALSE(receiver_buffer.find(packet_id));
+}
+
 
 static const auto PacketHandlingValues = ::testing::Combine(
             ::testing::Values(

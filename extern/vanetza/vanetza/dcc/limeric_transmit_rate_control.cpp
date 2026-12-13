@@ -21,6 +21,11 @@ Clock::duration LimericTransmitRateControl::interval(const Transmission&)
     return m_budget.interval();
 }
 
+Clock::time_point LimericTransmitRateControl::next_transmission_time() const
+{
+    return m_budget.next_transmission_time();
+}
+
 void LimericTransmitRateControl::notify(const Transmission& transmission)
 {
     m_budget.notify(transmission.channel_occupancy());

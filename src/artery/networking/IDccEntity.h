@@ -1,6 +1,7 @@
 #ifndef ARTERY_IDCCENTITY_H_EOWR2LWL
 #define ARTERY_IDCCENTITY_H_EOWR2LWL
 
+#include <vanetza/common/clock.hpp>
 #include <vanetza/dcc/channel_probe_processor.hpp>
 #include <vanetza/dcc/interface.hpp>
 #include <vanetza/dcc/channel_load.hpp>
@@ -20,6 +21,10 @@ public:
     virtual vanetza::dcc::TransmitRateThrottle* getTransmitRateThrottle() = 0;
     virtual vanetza::geonet::DccFieldGenerator* getGeonetFieldGenerator() = 0;
     virtual vanetza::dcc::ChannelLoad getChannelLoad() const = 0;
+    virtual vanetza::Clock::time_point get_contention_based_forwarding_time() const
+    {
+        return vanetza::Clock::time_point {};
+    }
 
     virtual ~IDccEntity() = default;
 };

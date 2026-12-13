@@ -30,13 +30,6 @@
 #include <tuple>
 #include <type_traits>
 #include <iostream> //OAM
-#include <vanetza/dcc/transmission.hpp> //OAM
-#include <vanetza/dcc/limeric.hpp> // OAM intento por traer tgo
-#include <vanetza/dcc/limeric_budget.hpp> // OAM intento por traer tgo
-#include <vanetza/dcc/transmit_rate_control.hpp> // OAM intento por traer tgo
-#include <vanetza/dcc/fot.hpp> // OAM intento por traer tgo
-
-int routerCounter = -1;
 
 using namespace vanetza::units::si;
 
@@ -167,8 +160,6 @@ Router::Router(Runtime& rt, const MIB& mib) :
     }
 
     m_gbc_memory.capacity(m_mib.vanetzaGbcMemoryCapacity);
-    routerCounter++;
-    routerId = routerCounter;
 }
 
 Router::~Router()
@@ -210,6 +201,11 @@ void Router::set_access_interface(dcc::RequestInterface* ifc)
 {
     m_request_interface = (ifc == nullptr ? get_default_request_interface() : ifc);
     assert(m_request_interface != nullptr);
+}
+
+void Router::set_contention_based_forwarding_time_provider(CbfPacketBuffer::TimePointProvider provider)
+{
+    m_cbf_buffer.set_contention_based_forwarding_time_provider(std::move(provider));
 }
 
 void Router::set_dcc_field_generator(DccFieldGenerator* dcc)
@@ -828,41 +824,38 @@ NextHop Router::non_area_contention_based_forwarding(PendingPacketForwarding&& p
 {
     NextHop nh;
     const GeoBroadcastHeader& gbc = packet.pdu().extended();
+    const Address source = gbc.source_position.gn_addr;
+    const SequenceNumber sequence_number = gbc.sequence_number;
     const auto cbf_id = identifier(gbc.source_position.gn_addr, gbc.sequence_number);
 
     // immediately broadcast packet if it is originating from local router
     if (!sender) {
         nh.transmit(std::move(packet), cBroadcastMacAddress);
-    } else if (m_cbf_buffer.remove(cbf_id)) {
-        // packet has been in CBF buffer (and is now dropped)
-        nh.discard();
-        std::cout << "Discarded Buf Non-Area CBF "<<"\n";
+        detect_duplicate_packet(source, sequence_number);
     } else {
         const HeaderType ht = packet.pdu().common().header_type;
         const Area destination = gbc.destination(ht);
-        const auto& epv = m_local_position_vector;
-        const LongPositionVector* pv_se = sender ? m_location_table.get_position(*sender) : nullptr;
-        // condition "PV_SE = EPV" is omitted here
-        if (pv_se && pv_se->position_accuracy_indicator) {
-            const auto& pv_p = destination.position;
-            const units::Length dist_sender = distance(pv_p, pv_se->position());
-            const units::Length dist_local = distance(pv_p, epv.position());
-            if (dist_sender > dist_local) {
-                CbfPacket cbf { std::move(packet), *sender };
-                const auto progress = dist_sender - dist_local;
-                m_cbf_buffer.add(std::move(cbf), clock_cast(timeout_cbf(progress)));
-                nh.buffer();
-                std::cout << "Buffered pv_se Non-Area CBF "<<"\n";
-            } else {
-                nh.discard();
-                std::cout << "Discarded pv_se Non-Area CBF "<<"\n";
+        const LongPositionVector* sender_position = m_location_table.get_position(*sender);
+        bool sender_is_better = false;
+        Clock::duration timeout = clock_cast(m_mib.itsGnCbfMaxTime);
+
+        if (sender_position && sender_position->position_accuracy_indicator) {
+            const units::Length dist_sender = distance(destination.position, sender_position->position());
+            const units::Length dist_local = distance(destination.position, m_local_position_vector.position());
+            sender_is_better = dist_sender <= dist_local;
+            if (!sender_is_better) {
+                timeout = clock_cast(timeout_cbf(dist_sender - dist_local));
             }
+        }
+
+        if (m_cbf_buffer.remove_hopcount_distance(cbf_id, sender_is_better, timeout) ||
+            detect_duplicate_packet(source, sequence_number) || sender_is_better) {
+            // A better forwarder was heard, or this packet is already being contended for.
+            nh.discard();
         } else {
             CbfPacket cbf { std::move(packet), *sender };
-            const auto to_cbf_max = m_mib.itsGnCbfMaxTime;
-            m_cbf_buffer.add(std::move(cbf), clock_cast(to_cbf_max));
+            m_cbf_buffer.add(std::move(cbf), timeout);
             nh.buffer();
-            std::cout << "Buffered else pv_se Non-Area CBF "<< "\n";
         }
     }
     return nh;
@@ -910,10 +903,8 @@ NextHop Router::area_contention_based_forwarding(PendingPacketForwarding&& packe
             nh.discard();
         } else {
             const units::Duration timeout = timeout_cbf(*sender);
-            Clock::duration fot = fotArray[routerId] - m_runtime.now();
-            if (m_runtime.now() >= fotArray[routerId]) {
-                fot = Clock::duration::zero();
-            }
+            const Clock::duration fot = std::max(m_cbf_buffer.contention_based_forwarding_time(), m_runtime.now()) -
+                m_runtime.now();
             const Clock::duration timeout_duration = clock_cast(timeout);
             const Clock::duration contention_timeout = std::max(fot, timeout_duration);
             m_cbf_buffer.add(CbfPacket { std::move(packet), *sender }, contention_timeout);

@@ -6,6 +6,8 @@
 #include <vanetza/common/hook.hpp>
 #include <vanetza/common/its_aid.hpp>
 #include <vanetza/access/ethertype.hpp>
+#include <vanetza/dcc/data_request.hpp>
+#include <vanetza/dcc/interface.hpp>
 #include <vanetza/geonet/beacon_header.hpp>
 #include <vanetza/geonet/cbf_packet_buffer.hpp>
 #include <vanetza/geonet/common_header.hpp>
@@ -32,9 +34,6 @@
 #include <memory>
 #include <random>
 #include <map>
-#include <vanetza/dcc/limeric.hpp> // OAM intento por traer tgo
-#include <vanetza/dcc/limeric_budget.hpp> // OAM intento por traer tgo
-#include <vanetza/dcc/transmit_rate_control.hpp> // OAM intento por traer tgo
 
 
 namespace vanetza
@@ -193,6 +192,11 @@ public:
      * \param ifc interface used for passing packets down to access layer
      */
     void set_access_interface(dcc::RequestInterface* ifc);
+
+    /**
+     * Register a provider for the DCC transmission deadline used by area CBF.
+     */
+    void set_contention_based_forwarding_time_provider(CbfPacketBuffer::TimePointProvider);
 
     /**
      * \brief Register generator for DCC-MCO fields
@@ -549,7 +553,6 @@ private:
     std::mt19937 m_random_gen;
     GbcMemory m_gbc_memory;
 
-    int routerId; // OAM
     units::Length distanceToSource;//OAM
 
 };

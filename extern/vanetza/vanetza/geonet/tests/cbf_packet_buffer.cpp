@@ -242,6 +242,21 @@ TEST_F(CbfPacketBufferTest, remove_hopcount_distance)
     EXPECT_EQ(milliseconds(100), runtime.next() - runtime.now());
 }
 
+TEST_F(CbfPacketBufferTest, defers_expiry_until_contention_based_forwarding_time)
+{
+    CbfPacketBuffer buffer(runtime, callback(), counter(), 8192);
+    const auto deadline = runtime.now() + seconds(1);
+    buffer.set_contention_based_forwarding_time_provider([deadline] { return deadline; });
+    buffer.add(create_packet(), milliseconds(400));
+
+    runtime.trigger(milliseconds(400));
+    EXPECT_EQ(0, calls);
+    EXPECT_EQ(milliseconds(600), runtime.next() - runtime.now());
+
+    runtime.trigger(milliseconds(600));
+    EXPECT_EQ(1, calls);
+}
+
 TEST_F(CbfPacketBufferTest, remove_sequence_number)
 {
     CbfPacketBuffer buffer(runtime, callback(), counter(), 8192);

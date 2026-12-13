@@ -74,6 +74,9 @@ void Router::initialize(int stage)
         // bind router to DCC entity
         auto dccEntity = inet::findModuleFromPar<IDccEntity>(par("dccModule"), this);
         mRouter->set_access_interface(notNullPtr(dccEntity->getRequestInterface()));
+        mRouter->set_contention_based_forwarding_time_provider([dccEntity] {
+            return dccEntity->get_contention_based_forwarding_time();
+        });
         mRouter->set_dcc_field_generator(dccEntity->getGeonetFieldGenerator()); // nullptr is okay
 
         // pass BTP-B messages to transport layer dispatcher in network interface

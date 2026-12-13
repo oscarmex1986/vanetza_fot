@@ -37,6 +37,12 @@ public:
     Clock::duration interval();
 
     /**
+     * Get the absolute time at which the next transmission is allowed
+     * \return next transmission time
+     */
+    Clock::time_point next_transmission_time() const;
+
+    /**
      * Notify budget about transmission activity
      * \param tx_on over-the-air duration of transmission
      */
@@ -58,7 +64,7 @@ private:
     Clock::duration m_interval;
     Clock::time_point m_tx_start;
     Clock::duration m_tx_on;
-    int stationId;
+    Clock::time_point m_next_transmission_time;
 };
 
 } // namespace dcc

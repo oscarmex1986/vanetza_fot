@@ -3,10 +3,6 @@
 #include <vanetza/common/runtime.hpp>
 #include <chrono>
 #include <cmath>
-#include <vanetza/dcc/fot.hpp>
-
-int itsCounter = -1;
-vanetza::Clock::time_point fotArray[4000];
 
 namespace vanetza
 {
@@ -22,27 +18,26 @@ constexpr Clock::duration max_interval = std::chrono::seconds(1);
 LimericBudget::LimericBudget(const DutyCyclePermit& dcp, const Runtime& rt) :
     m_duty_cycle_permit(dcp), m_runtime(rt),
     m_interval(min_interval), m_tx_start(Clock::time_point::min()),
-    m_tx_on(Clock::duration::zero())
+    m_tx_on(Clock::duration::zero()),
+    m_next_transmission_time(Clock::time_point {})
 {
-    itsCounter++;
-    stationId = itsCounter;
     update();
 }
 
 Clock::duration LimericBudget::delay()
 {
-    Clock::duration delay = Clock::duration::max();
     if (m_runtime.now() >= m_tx_start + m_interval) {
-        delay = Clock::duration::zero();
-        fotArray[stationId] = m_runtime.now();
-    } else {
-        delay = m_tx_start + m_interval - m_runtime.now();
-        fotArray[stationId] = m_tx_start + m_interval;
+        m_next_transmission_time = m_runtime.now();
+        return Clock::duration::zero();
     }
 
-    
+    m_next_transmission_time = m_tx_start + m_interval;
+    return m_next_transmission_time - m_runtime.now();
+}
 
-    return delay;
+Clock::time_point LimericBudget::next_transmission_time() const
+{
+    return m_next_transmission_time;
 }
 
 Clock::duration LimericBudget::interval()
