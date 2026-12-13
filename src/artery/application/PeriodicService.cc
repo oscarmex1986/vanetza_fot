@@ -16,7 +16,7 @@
 #include "PeriodicService.h"
 #include "artery/traci/VehicleController.h"
 #include "artery/application/MultiChannelPolicy.h"
-
+#include "artery/application/VehicleDataProvider.h"
 #include <omnetpp/cpacket.h>
 #include <vanetza/btp/data_request.hpp>
 #include <vanetza/dcc/profile.hpp>
@@ -24,7 +24,7 @@
 #include <vanetza/dcc/transmission.hpp>
 #include <vanetza/dcc/transmit_rate_control.hpp>
 #include <vanetza/dcc/flow_control.hpp>
-
+#include <vanetza/units/angle.hpp>
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -35,1556 +35,459 @@
 using namespace omnetpp;
 using namespace vanetza;
 
-namespace artery
-{
+namespace artery {
+    static int recFlagFlow = 0;
+    static const simsignal_t scSignalCamReceived = cComponent::registerSignal("CamReceived");
+    Define_Module(PeriodicService)
+    static const char* REC_FILE = "RecFlow.csv";
+    static const char* SENT_FILE = "SentFlowCh.csv";
+    static const char* TRIGGER_FILE = "MessageTriggerFlowCLR.csv";
 
-static int recFlagFlow = 0;
-
-static const simsignal_t scSignalCamReceived =
-    cComponent::registerSignal("CamReceived");
-
-Define_Module(PeriodicService)
-
-// --------------------------------------------------
-// CSV files
-// --------------------------------------------------
-
-static const char* REC_FILE = "RecFlow.csv";
-static const char* SENT_FILE = "SentFlowCh.csv";
-static const char* TRIGGER_FILE = "MessageTriggerFlowCLR.csv";
-
-// --------------------------------------------------
-// Constructor
-// --------------------------------------------------
-
-PeriodicService::PeriodicService()
-{
-    if (recFlagFlow == 0) {
-
-        FILE* file = fopen(REC_FILE, "w");
-
-        if (file) {
-            fprintf(file,
-                "nodeName,timestamp,messageID,channel,size,e2e\n");
-            fclose(file);
+    PeriodicService::PeriodicService() {
+        if (recFlagFlow == 0) {
+            FILE* file = fopen(REC_FILE, "w");
+            if (file) { fprintf(file, "nodeName,timestamp,messageID,channel,size,e2e,rxLatitude,rxLongitude\n"); fclose(file); }
+            file = fopen(SENT_FILE, "w");
+            if (file) { fprintf(file, "nodeName,ch180,ch172,ch176,Triggered,Discarded,avgPlace\n"); fclose(file); }
+            file = fopen(TRIGGER_FILE, "w");
+            if (file) {
+                fprintf(file, "nodeName,timestamp,messageID,180,172,176,Selected,tgo,"
+                              "Wq_180,Wq_172,Wq_176,Lq_180,Lq_172,Lq_176,"
+                              "ltx_180,lrq_180,ltx_172,lrq_172,ltx_176,lrq_176,txLatitude,txLongitude\n");
+                fclose(file);
+            }
+            recFlagFlow = 1;
         }
-
-        file = fopen(SENT_FILE, "w");
-
-        if (file) {
-            fprintf(file,
-                "nodeName,ch180,ch172,ch176,Triggered,Discarded,avgPlace\n");
-            fclose(file);
-        }
-
-        file = fopen(TRIGGER_FILE, "w");
-
-        if (file) {
-            fprintf(file,
-                "nodeName,timestamp,messageID,"
-                "180,172,176,Selected,tgo,"
-                "Wq_180,Wq_172,Wq_176,"
-                "Lq_180,Lq_172,Lq_176,"
-                "ltx_180,lrq_180,"
-                "ltx_172,lrq_172,"
-                "ltx_176,lrq_176\n");
-
-            fclose(file);
-        }
-
-        recFlagFlow = 1;
+        lastChannel = 0;
+        roundRobin = 0;
+        mFlowActive = false;
+        mFlowChannel = -1;
     }
-
-    lastChannel = 0;
-    roundRobin = 0;
-
-    mFlowActive = false;
-    mFlowChannel = -1;
-}
-
-// --------------------------------------------------
-// Destructor
-// --------------------------------------------------
-
-PeriodicService::~PeriodicService()
-{
-    cancelAndDelete(m_startFlowMsg);
-    cancelAndDelete(m_sendMsg);
-    cancelAndDelete(m_endFlowMsg);
-}
-
-// --------------------------------------------------
-// Initialization
-// --------------------------------------------------
-
-void PeriodicService::initialize()
-{
-    ItsG5Service::initialize();
-
-    subscribe(scSignalCamReceived);
-
-    m_startFlowMsg = new cMessage("Start Flow");
-    m_sendMsg = new cMessage("Send Flow Packet");
-    m_endFlowMsg = new cMessage("End Flow");
-
-    // Flow parameters
-    mWarmupTime = par("warmupTime");
-    mMeanFlowInterval = par("meanFlowInterval");
-    mFlowDuration = par("flowDuration");
-    mMessageInterval = par("messageInterval");
-
-    mFlowTrafficClass = par("flowTrafficClass");
-
-    if (mFlowTrafficClass < 0 || mFlowTrafficClass > 3) {
-        throw cRuntimeError(
-            "flowTrafficClass must be between 0 and 3");
+    PeriodicService::~PeriodicService() {
+        cancelAndDelete(m_startFlowMsg);
+        cancelAndDelete(m_sendMsg);
+        cancelAndDelete(m_endFlowMsg);
     }
-
-    if (mWarmupTime < SIMTIME_ZERO ||
-        mMeanFlowInterval <= SIMTIME_ZERO ||
-        mFlowDuration <= SIMTIME_ZERO ||
-        mMessageInterval <= SIMTIME_ZERO) {
-        throw cRuntimeError(
-            "Invalid flow timing parameters");
+    void PeriodicService::initialize() {
+        ItsG5Service::initialize();
+        subscribe(scSignalCamReceived);
+        m_startFlowMsg = new cMessage("Start Flow");
+        m_sendMsg = new cMessage("Send Flow Packet");
+        m_endFlowMsg = new cMessage("End Flow");
+        mWarmupTime = par("warmupTime");
+        mMeanFlowInterval = par("meanFlowInterval");
+        mFlowDuration = par("flowDuration");
+        mMessageInterval = par("messageInterval");
+        mFlowTrafficClass = par("flowTrafficClass");
+        if (mFlowTrafficClass < 0 || mFlowTrafficClass > 3)
+            throw cRuntimeError("flowTrafficClass must be between 0 and 3");
+        if (mWarmupTime < SIMTIME_ZERO || mMeanFlowInterval <= SIMTIME_ZERO ||
+            mFlowDuration <= SIMTIME_ZERO || mMessageInterval <= SIMTIME_ZERO)
+            throw cRuntimeError("Invalid flow timing parameters");
+        mAliSelection = par("aliSelection");
+        if (mAliSelection < 0 || mAliSelection > 9) mAliSelection = 0;
+        mSeqFillTh = par("seqFillThreshold");
+        mCasfTh = par("casfThreshold");
+        queueTrigger = par("queueFactor");
+        mdcPolicy = par("handlingPolicy");
+        occPolicy = par("occPolicy");
+        recTime = par("recTime");
+        packetSize = par("messageSize");
+        tcAlt = mFlowTrafficClass;
+        cModule* dccEntity = getModuleByPath("^.^.vanetza[0].dcc");
+        if (!dccEntity) throw cRuntimeError("DCC module not found");
+        dccQueueLength = dccEntity->par("queueLength");
+        roundRobin = intuniform(0, 1);
+        EV_INFO << "PeriodicService initialized\n";
+        scheduleAt(std::max(simTime(), mWarmupTime), m_startFlowMsg);
+        mFlowChannel = -1;
     }
-
-    // Channel selection parameters
-    mAliSelection = par("aliSelection");
-
-    if (mAliSelection < 0 || mAliSelection > 9) {
-        mAliSelection = 0;
+    void PeriodicService::handleMessage(cMessage* msg) {
+        if (msg == m_startFlowMsg) {
+            if (mFlowChannel == -1 && !mFlowActive &&
+                simTime() == std::max(SIMTIME_ZERO, mWarmupTime)) {
+                mFlowChannel = 0;
+                scheduleNextFlow();
+                return;
+            }
+            startFlow();
+        } else if (msg == m_sendMsg) {
+            if (mFlowActive && simTime() < mFlowEndTime) {
+                sendFlow(simTime(), mFlowChannel);
+                SimTime nextTime = simTime() + mMessageInterval;
+                if (nextTime < mFlowEndTime) scheduleAt(nextTime, m_sendMsg);
+            }
+        } else if (msg == m_endFlowMsg) endFlow();
     }
-
-    mSeqFillTh = par("seqFillThreshold");
-    mCasfTh = par("casfThreshold");
-
-    queueTrigger = par("queueFactor");
-    mdcPolicy = par("handlingPolicy");
-    occPolicy = par("occPolicy");
-
-    recTime = par("recTime");
-
-    packetSize = par("messageSize");
-
-    // Both channels use the same traffic class
-    tcAlt = mFlowTrafficClass;
-
-    // DCC queue configuration
-    cModule* dccEntity =
-        getModuleByPath("^.^.vanetza[0].dcc");
-
-    if (!dccEntity) {
-        throw cRuntimeError("DCC module not found");
+    void PeriodicService::scheduleNextFlow() {
+        double waitingTime = exponential(mMeanFlowInterval.dbl());
+        waitingTime = std::max(waitingTime, 0.000001);
+        scheduleAt(simTime() + SimTime(waitingTime), m_startFlowMsg);
     }
-
-    dccQueueLength = dccEntity->par("queueLength");
-
-    // Random initial position for round robin
-    roundRobin = intuniform(0, 1);
-
-    EV_INFO << "PeriodicService initialized\n";
-
-    // First flow starts after warmup plus
-    // an exponentially distributed waiting time.
-    scheduleAt(
-        std::max(simTime(), mWarmupTime),
-        m_startFlowMsg
-    );
-
-    // The first event schedules the exponential delay.
-    // Use a separate initial flag through the channel state.
-    mFlowChannel = -1;
-}
-
-// --------------------------------------------------
-// Self-message handling
-// --------------------------------------------------
-
-void PeriodicService::handleMessage(cMessage* msg)
-{
-    if (msg == m_startFlowMsg) {
-
-        // Initial warmup event
-        if (mFlowChannel == -1 &&
-            !mFlowActive &&
-            simTime() == std::max(SIMTIME_ZERO, mWarmupTime)) {
-
-            // Mark initialization as completed
-            mFlowChannel = 0;
-
+    void PeriodicService::startFlow() {
+        if (mFlowActive) return;
+        mFlowStartTime = simTime();
+        mFlowEndTime = mFlowStartTime + mFlowDuration;
+        mFlowChannel = selectFlowChannel();
+        ++countDesired;
+        if (mFlowChannel == -1) {
+            ++genCh[3];
+            EV_INFO << "Flow discarded at " << simTime() << "\n";
             scheduleNextFlow();
             return;
         }
-
-        startFlow();
+        mFlowActive = true;
+        EV_INFO << "Flow started at " << simTime() << " on channel " << mFlowChannel << "\n";
+        scheduleAt(simTime(), m_sendMsg);
+        scheduleAt(mFlowEndTime, m_endFlowMsg);
     }
-
-    else if (msg == m_sendMsg) {
-
-        if (mFlowActive && simTime() < mFlowEndTime) {
-
-            sendFlow(simTime(), mFlowChannel);
-
-            SimTime nextTime =
-                simTime() + mMessageInterval;
-
-            if (nextTime < mFlowEndTime) {
-                scheduleAt(nextTime, m_sendMsg);
-            }
-        }
-    }
-
-    else if (msg == m_endFlowMsg) {
-
-        endFlow();
-    }
-}
-
-// --------------------------------------------------
-// Schedule next flow
-// --------------------------------------------------
-
-void PeriodicService::scheduleNextFlow()
-{
-    double mean = mMeanFlowInterval.dbl();
-
-    double waitingTime = exponential(mean);
-
-    // Avoid scheduling a zero-delay event
-    waitingTime = std::max(waitingTime, 0.000001);
-
-    scheduleAt(
-        simTime() + SimTime(waitingTime),
-        m_startFlowMsg
-    );
-}
-
-// --------------------------------------------------
-// Start flow
-// --------------------------------------------------
-
-void PeriodicService::startFlow()
-{
-    if (mFlowActive) {
-        return;
-    }
-
-    mFlowStartTime = simTime();
-
-    mFlowEndTime =
-        mFlowStartTime + mFlowDuration;
-
-    // Select channel only once
-    mFlowChannel = selectFlowChannel();
-
-    countDesired++;
-
-    if (mFlowChannel == -1) {
-
-        // Flow discarded
-        genCh[3]++;
-
-        EV_INFO << "Flow discarded at "
-                << simTime() << "\n";
-
+    void PeriodicService::endFlow() {
+        if (!mFlowActive) return;
+        mFlowActive = false;
+        EV_INFO << "Flow ended at " << simTime() << " on channel " << mFlowChannel << "\n";
         scheduleNextFlow();
-        return;
     }
-
-    mFlowActive = true;
-
-    EV_INFO << "Flow started at "
-            << simTime()
-            << " on channel "
-            << mFlowChannel
-            << "\n";
-
-    // Send first packet immediately
-    scheduleAt(simTime(), m_sendMsg);
-
-    // Schedule end of flow
-    scheduleAt(mFlowEndTime, m_endFlowMsg);
-}
-
-// --------------------------------------------------
-// End flow
-// --------------------------------------------------
-
-void PeriodicService::endFlow()
-{
-    if (!mFlowActive) {
-        return;
+    int PeriodicService::selectFlowChannel() {
+        std::vector<int> candidates;
+        double clrLimit = par("clrLimit");
+        for (int channel : {172, 176}) {
+            if (occPolicy != 1 || getCbr(channel) < clrLimit) candidates.push_back(channel);
+        }
+        if (candidates.empty()) { selch = -1; return -1; }
+        int selected = -1;
+        switch (mAliSelection) {
+            case 0: selected = loadBalancing(candidates); break;
+            case 1: selected = seqFillCBR(candidates); break;
+            case 2: selected = calis(candidates); break;
+            case 3: selected = casf(candidates); break;
+            case 4: selected = minCBR(candidates); break;
+            case 5: selected = minTRC(candidates); break;
+            case 6: selected = casfCLR(candidates); break;
+            case 7: selected = minWq(candidates); break;
+            case 8: selected = qalis(candidates); break;
+            case 9: selected = decasf(candidates); break;
+        }
+        selch = selected == 172 ? 1 : selected == 176 ? 2 : -1;
+        return selch == -1 ? -1 : selected;
     }
-
-    mFlowActive = false;
-
-    EV_INFO << "Flow ended at "
-            << simTime()
-            << " on channel "
-            << mFlowChannel
-            << "\n";
-
-    // Next waiting period begins after this flow
-    scheduleNextFlow();
-}
-
-// --------------------------------------------------
-// Channel selection
-// --------------------------------------------------
-
-int PeriodicService::selectFlowChannel()
-{
-    std::vector<int> candidateChannels;
-
-    // Only channels 172 and 176
-    const int channels[2] = {172, 176};
-
-    double clrLimit = par("clrLimit");
-
-    for (int channel : channels) {
-
-        if (occPolicy == 1) {
-
-            if (getCbr(channel) < clrLimit) {
-                candidateChannels.push_back(channel);
+    int PeriodicService::loadBalancing(std::vector<int> channels) {
+        if (channels.empty()) return -1;
+        int n = static_cast<int>(channels.size());
+        int selected = channels[roundRobin % n];
+        ++roundRobin;
+        lastChannel = selected;
+        return selected;
+    }
+    int PeriodicService::minCBR(std::vector<int> channels) {
+        if (channels.empty()) return -1;
+        double minimum = std::numeric_limits<double>::max();
+        std::vector<int> best;
+        for (int channel : channels) {
+            double value = getCbr(channel);
+            if (value < minimum) { minimum = value; best.clear(); best.push_back(channel); }
+            else if (value == minimum) best.push_back(channel);
+        }
+        return best[intuniform(0, static_cast<int>(best.size()) - 1)];
+    }
+    int PeriodicService::minTRC(std::vector<int> channels) {
+        if (channels.empty()) return -1;
+        double minimum = std::numeric_limits<double>::max();
+        std::vector<int> best;
+        for (int channel : channels) {
+            double value = genInterval(channel, tcAlt).dbl();
+            if (value < minimum) { minimum = value; best.clear(); best.push_back(channel); }
+            else if (value == minimum) best.push_back(channel);
+        }
+        return best[intuniform(0, static_cast<int>(best.size()) - 1)];
+    }
+    int PeriodicService::calis(std::vector<int> channels) {
+        if (channels.empty()) return -1;
+        double minimum = std::numeric_limits<double>::max();
+        double minimumCBR = std::numeric_limits<double>::max();
+        std::vector<int> best;
+        for (int channel : channels) {
+            double interval = genInterval(channel, tcAlt).dbl();
+            double value = (getQueueOccupancy(channel, tcAlt) + 1.0) * interval + genGot(channel, tcAlt).dbl();
+            double cbr = getCbr(channel);
+            if (value < minimum || (value == minimum && cbr < minimumCBR)) {
+                minimum = value; minimumCBR = cbr; best.clear(); best.push_back(channel);
+            } else if (value == minimum && cbr == minimumCBR) best.push_back(channel);
+        }
+        return best[intuniform(0, static_cast<int>(best.size()) - 1)];
+    }
+    int PeriodicService::qalis(std::vector<int> channels) {
+        if (channels.empty()) return -1;
+        double minimum = std::numeric_limits<double>::max();
+        double minimumCBR = std::numeric_limits<double>::max();
+        std::vector<int> best;
+        for (int channel : channels) {
+            double interval = genInterval(channel, tcAlt).dbl();
+            double value = (getWeighedQueueOccupancy(channel, tcAlt) + 1.0) * interval + genGot(channel, tcAlt).dbl();
+            double cbr = getCbr(channel);
+            if (value < minimum || (value == minimum && cbr < minimumCBR)) {
+                minimum = value; minimumCBR = cbr; best.clear(); best.push_back(channel);
+            } else if (value == minimum && cbr == minimumCBR) best.push_back(channel);
+        }
+        return best[intuniform(0, static_cast<int>(best.size()) - 1)];
+    }
+    int PeriodicService::minWq(std::vector<int> channels) {
+        if (channels.empty()) return -1;
+        double minimum = std::numeric_limits<double>::max();
+        double minimumCBR = std::numeric_limits<double>::max();
+        std::vector<int> best;
+        for (int channel : channels) {
+            int index = channel == 172 ? 1 : 2;
+            double lastGeneration = lastGen[index][0];
+            int waiting = getTCOccupancy(channel, tcAlt);
+            double wq = getWq(channel, tcAlt);
+            double timeSinceTx = simTime().dbl() - getLastTxT(channel, tcAlt);
+            double timeSinceGeneration = simTime().dbl() - lastGeneration;
+            double interval = genInterval(channel, tcAlt).dbl();
+            double availableRate = interval > 0.0 ? 1.0 / interval : 0.0;
+            double value;
+            if (timeSinceTx > timeSinceGeneration) {
+                if (waiting == 0 && availableRate > 2.0) {
+                    value = interval; setAverage(channel, tcAlt, value);
+                } else value = waiting * wq;
+            } else if (waiting > 0) value = waiting * wq;
+            else {
+                value = wq;
+                if (availableRate > 2.0) { value = interval; setAverage(channel, tcAlt, value); }
             }
-
-        } else {
-
-            candidateChannels.push_back(channel);
+            double cbr = getCbr(channel);
+            if (value < minimum || (value == minimum && cbr < minimumCBR)) {
+                minimum = value; minimumCBR = cbr; best.clear(); best.push_back(channel);
+            } else if (value == minimum && cbr == minimumCBR) best.push_back(channel);
         }
+        return best[intuniform(0, static_cast<int>(best.size()) - 1)];
     }
-
-    if (candidateChannels.empty()) {
-        selch = -1;
-        return -1;
+    int PeriodicService::seqFillCBR(std::vector<int> channels) {
+        if (channels.empty()) return -1;
+        if (getCbr(channels[0]) <= mSeqFillTh) return channels[0];
+        for (size_t i = 1; i < channels.size(); ++i)
+            if (getCbr(channels[i]) < mSeqFillTh) return channels[i];
+        if (mdcPolicy == 1) return -1;
+        if (mdcPolicy == 2) return minCBR(channels);
+        return channels[intuniform(0, static_cast<int>(channels.size()) - 1)];
     }
-
-    int selectedChannel = -1;
-
-    switch (mAliSelection) {
-
-        case 0:
-            selectedChannel =
-                loadBalancing(candidateChannels);
-            break;
-
-        case 1:
-            selectedChannel =
-                seqFillCBR(candidateChannels);
-            break;
-
-        case 2:
-            selectedChannel =
-                calis(candidateChannels);
-            break;
-
-        case 3:
-            selectedChannel =
-                casf(candidateChannels);
-            break;
-
-        case 4:
-            selectedChannel =
-                minCBR(candidateChannels);
-            break;
-
-        case 5:
-            selectedChannel =
-                minTRC(candidateChannels);
-            break;
-
-        case 6:
-            selectedChannel =
-                casfCLR(candidateChannels);
-            break;
-
-        case 7:
-            selectedChannel =
-                minWq(candidateChannels);
-            break;
-
-        case 8:
-            selectedChannel =
-                qalis(candidateChannels);
-            break;
-
-        case 9:
-            selectedChannel =
-                decasf(candidateChannels);
-            break;
+    int PeriodicService::casf(std::vector<int> channels) {
+        if (channels.empty()) return -1;
+        auto estimatedDelay = [this](int channel) {
+            double interval = genInterval(channel, tcAlt).dbl();
+            return (getQueueOccupancy(channel, tcAlt) + 1.0) * interval + genGot(channel, tcAlt).dbl();
+        };
+        if (estimatedDelay(channels[0]) <= mCasfTh) return channels[0];
+        for (size_t i = 1; i < channels.size(); ++i)
+            if (estimatedDelay(channels[i]) < mCasfTh) return channels[i];
+        if (mdcPolicy == 1) return -1;
+        if (mdcPolicy == 2) return minCBR(channels);
+        return channels[intuniform(0, static_cast<int>(channels.size()) - 1)];
     }
-
-    if (selectedChannel != 172 &&
-        selectedChannel != 176) {
-
-        selch = -1;
-        return -1;
+    int PeriodicService::decasf(std::vector<int> channels) {
+        if (channels.empty()) return -1;
+        auto acceptable = [this](int channel) {
+            double interval = genInterval(channel, tcAlt).dbl();
+            double estimated = (getQueueOccupancy(channel, tcAlt) + 1.0) * interval + genGot(channel, tcAlt).dbl();
+            return estimated <= dccQueueLength * interval;
+        };
+        if (acceptable(channels[0])) return channels[0];
+        for (size_t i = 1; i < channels.size(); ++i)
+            if (acceptable(channels[i])) return channels[i];
+        if (mdcPolicy == 1) return -1;
+        if (mdcPolicy == 2) return minCBR(channels);
+        return channels[intuniform(0, static_cast<int>(channels.size()) - 1)];
     }
-
-    // Maintain original statistics indexing
-    selch = selectedChannel == 172 ? 1 : 2;
-
-    return selectedChannel;
-}
-
-// --------------------------------------------------
-// Load balancing
-// --------------------------------------------------
-
-int PeriodicService::loadBalancing(
-    std::vector<int> candidateChannels)
-{
-    if (candidateChannels.empty()) {
-        return -1;
+    int PeriodicService::casfCLR(std::vector<int> channels) {
+        if (channels.empty()) return -1;
+        double threshold = dccQueueLength * queueTrigger;
+        if (getCbr(channels[0]) <= mSeqFillTh && getQueueOccupancy(channels[0], tcAlt) <= threshold)
+            return channels[0];
+        for (size_t i = 1; i < channels.size(); ++i)
+            if (getCbr(channels[i]) < mSeqFillTh && getQueueOccupancy(channels[i], tcAlt) <= threshold)
+                return channels[i];
+        if (mdcPolicy == 1) return -1;
+        if (mdcPolicy == 2) return minCBR(channels);
+        return channels[intuniform(0, static_cast<int>(channels.size()) - 1)];
     }
-
-    // Round robin between available channels
-    // Works with either one or two candidates
-    int n = candidateChannels.size();
-
-    int index = roundRobin % n;
-
-    int selected = candidateChannels[index];
-
-    roundRobin++;
-
-    lastChannel = selected;
-
-    return selected;
-}
-
-// --------------------------------------------------
-// Minimum CBR
-// --------------------------------------------------
-
-int PeriodicService::minCBR(
-    std::vector<int> candidateChannels)
-{
-    if (candidateChannels.empty()) {
-        return -1;
-    }
-
-    double minimum =
-        std::numeric_limits<double>::max();
-
-    std::vector<int> best;
-
-    for (int channel : candidateChannels) {
-
-        double value = getCbr(channel);
-
-        if (value < minimum) {
-
-            minimum = value;
-            best.clear();
-            best.push_back(channel);
-
-        } else if (value == minimum) {
-
-            best.push_back(channel);
-        }
-    }
-
-    return best[intuniform(0, best.size() - 1)];
-}
-
-// --------------------------------------------------
-// Minimum TRC interval
-// --------------------------------------------------
-
-int PeriodicService::minTRC(
-    std::vector<int> candidateChannels)
-{
-    if (candidateChannels.empty()) {
-        return -1;
-    }
-
-    double minimum =
-        std::numeric_limits<double>::max();
-
-    std::vector<int> best;
-
-    for (int channel : candidateChannels) {
-
-        double value =
-            genInterval(channel, tcAlt).dbl();
-
-        if (value < minimum) {
-
-            minimum = value;
-            best.clear();
-            best.push_back(channel);
-
-        } else if (value == minimum) {
-
-            best.push_back(channel);
-        }
-    }
-
-    return best[intuniform(0, best.size() - 1)];
-}
-
-// --------------------------------------------------
-// CALIS
-// --------------------------------------------------
-
-int PeriodicService::calis(
-    std::vector<int> candidateChannels)
-{
-    if (candidateChannels.empty()) {
-        return -1;
-    }
-
-    double minimum =
-        std::numeric_limits<double>::max();
-
-    double minimumCBR =
-        std::numeric_limits<double>::max();
-
-    std::vector<int> best;
-
-    for (int channel : candidateChannels) {
-
-        double interval =
-            genInterval(channel, tcAlt).dbl();
-
-        double delay =
-            genGot(channel, tcAlt).dbl();
-
-        double queue =
-            getQueueOccupancy(channel, tcAlt);
-
-        double estimatedDelay =
-            (queue + 1.0) * interval + delay;
-
-        double cbr = getCbr(channel);
-
-        if (estimatedDelay < minimum ||
-            (estimatedDelay == minimum &&
-             cbr < minimumCBR)) {
-
-            minimum = estimatedDelay;
-            minimumCBR = cbr;
-
-            best.clear();
-            best.push_back(channel);
-
-        } else if (estimatedDelay == minimum &&
-                   cbr == minimumCBR) {
-
-            best.push_back(channel);
-        }
-    }
-
-    return best[intuniform(0, best.size() - 1)];
-}
-
-// --------------------------------------------------
-// QALIS
-// --------------------------------------------------
-
-int PeriodicService::qalis(
-    std::vector<int> candidateChannels)
-{
-    if (candidateChannels.empty()) {
-        return -1;
-    }
-
-    double minimum =
-        std::numeric_limits<double>::max();
-
-    double minimumCBR =
-        std::numeric_limits<double>::max();
-
-    std::vector<int> best;
-
-    for (int channel : candidateChannels) {
-
-        double interval =
-            genInterval(channel, tcAlt).dbl();
-
-        double delay =
-            genGot(channel, tcAlt).dbl();
-
-        double queue =
-            getWeighedQueueOccupancy(channel, tcAlt);
-
-        double estimatedDelay =
-            (queue + 1.0) * interval + delay;
-
-        double cbr = getCbr(channel);
-
-        if (estimatedDelay < minimum ||
-            (estimatedDelay == minimum &&
-             cbr < minimumCBR)) {
-
-            minimum = estimatedDelay;
-            minimumCBR = cbr;
-
-            best.clear();
-            best.push_back(channel);
-
-        } else if (estimatedDelay == minimum &&
-                   cbr == minimumCBR) {
-
-            best.push_back(channel);
-        }
-    }
-
-    return best[intuniform(0, best.size() - 1)];
-}
-
-// --------------------------------------------------
-// Minimum Wq
-// --------------------------------------------------
-
-int PeriodicService::minWq(
-    std::vector<int> candidateChannels)
-{
-    if (candidateChannels.empty()) {
-        return -1;
-    }
-
-    double minimum =
-        std::numeric_limits<double>::max();
-
-    double minimumCBR =
-        std::numeric_limits<double>::max();
-
-    std::vector<int> best;
-
-    for (int channel : candidateChannels) {
-
-        int index = channel == 172 ? 1 : 2;
-
-        double lastGeneration = lastGen[index][0];
-
-        int waiting = getTCOccupancy(channel, tcAlt);
-
-        double wq = getWq(channel, tcAlt);
-
-        double lastTx = getLastTxT(channel, tcAlt);
-
-        double timeSinceTx = simTime().dbl() - lastTx;
-
-        double timeSinceGeneration =
-            simTime().dbl() - lastGeneration;
-
-        double interval =
-            genInterval(channel, tcAlt).dbl();
-
-        double availableRate =
-            interval > 0.0 ? 1.0 / interval : 0.0;
-
-        double estimatedDelay;
-
-        if (timeSinceTx > timeSinceGeneration) {
-
-            if (waiting == 0 && availableRate > 2.0) {
-
-                estimatedDelay = interval;
-
-                setAverage(channel, tcAlt, estimatedDelay);
-
-            } else {
-
-                estimatedDelay = waiting * wq;
-            }
-
-        } else {
-
-            if (waiting > 0) {
-
-                estimatedDelay = waiting * wq;
-
-            } else {
-
-                estimatedDelay = wq;
-
-                if (availableRate > 2.0) {
-
-                    estimatedDelay = interval;
-
-                    setAverage(
-                        channel,
-                        tcAlt,
-                        estimatedDelay
-                    );
-                }
-            }
-        }
-
-        double cbr = getCbr(channel);
-
-        if (estimatedDelay < minimum ||
-            (estimatedDelay == minimum &&
-             cbr < minimumCBR)) {
-
-            minimum = estimatedDelay;
-            minimumCBR = cbr;
-
-            best.clear();
-            best.push_back(channel);
-
-        } else if (estimatedDelay == minimum &&
-                   cbr == minimumCBR) {
-
-            best.push_back(channel);
-        }
-    }
-
-    return best[intuniform(0, best.size() - 1)];
-}
-
-// --------------------------------------------------
-// Sequential filling
-// --------------------------------------------------
-
-int PeriodicService::seqFillCBR(
-    std::vector<int> candidateChannels)
-{
-    if (candidateChannels.empty()) {
-        return -1;
-    }
-
-    int selected = candidateChannels[0];
-
-    if (getCbr(selected) <= mSeqFillTh) {
-        return selected;
-    }
-
-    for (size_t i = 1; i < candidateChannels.size(); i++) {
-
-        int channel = candidateChannels[i];
-
-        if (getCbr(channel) < mSeqFillTh) {
-            return channel;
-        }
-    }
-
-    if (mdcPolicy == 0) {
-
-        return candidateChannels[
-            intuniform(0, candidateChannels.size() - 1)
-        ];
-
-    } else if (mdcPolicy == 1) {
-
-        return -1;
-
-    } else {
-
-        return minCBR(candidateChannels);
-    }
-}
-
-// --------------------------------------------------
-// CASF
-// --------------------------------------------------
-
-int PeriodicService::casf(
-    std::vector<int> candidateChannels)
-{
-    if (candidateChannels.empty()) {
-        return -1;
-    }
-
-    auto estimatedDelay = [this] (int channel) {
-
-        double interval =
-            genInterval(channel, tcAlt).dbl();
-
-        double delay =
-            genGot(channel, tcAlt).dbl();
-
-        double queue =
-            getQueueOccupancy(channel, tcAlt);
-
-        return (queue + 1.0) * interval + delay;
-    };
-
-    int selected = candidateChannels[0];
-
-    if (estimatedDelay(selected) <= mCasfTh) {
-        return selected;
-    }
-
-    for (size_t i = 1; i < candidateChannels.size(); i++) {
-
-        int channel = candidateChannels[i];
-
-        if (estimatedDelay(channel) < mCasfTh) {
-            return channel;
-        }
-    }
-
-    if (mdcPolicy == 0) {
-
-        return candidateChannels[
-            intuniform(0, candidateChannels.size() - 1)
-        ];
-
-    } else if (mdcPolicy == 1) {
-
-        return -1;
-
-    } else {
-
-        return minCBR(candidateChannels);
-    }
-}
-
-// --------------------------------------------------
-// Dynamic CASF
-// --------------------------------------------------
-
-int PeriodicService::decasf(
-    std::vector<int> candidateChannels)
-{
-    if (candidateChannels.empty()) {
-        return -1;
-    }
-
-    auto acceptable = [this] (int channel) {
-
-        double interval =
-            genInterval(channel, tcAlt).dbl();
-
-        double delay =
-            genGot(channel, tcAlt).dbl();
-
-        double queue =
-            getQueueOccupancy(channel, tcAlt);
-
-        double estimated =
-            (queue + 1.0) * interval + delay;
-
-        double threshold =
-            dccQueueLength * interval;
-
-        return estimated <= threshold;
-    };
-
-    int selected = candidateChannels[0];
-
-    if (acceptable(selected)) {
-        return selected;
-    }
-
-    for (size_t i = 1; i < candidateChannels.size(); i++) {
-
-        int channel = candidateChannels[i];
-
-        if (acceptable(channel)) {
-            return channel;
-        }
-    }
-
-    if (mdcPolicy == 0) {
-
-        return candidateChannels[
-            intuniform(0, candidateChannels.size() - 1)
-        ];
-
-    } else if (mdcPolicy == 1) {
-
-        return -1;
-
-    } else {
-
-        return minCBR(candidateChannels);
-    }
-}
-
-// --------------------------------------------------
-// CLR-based CASF
-// --------------------------------------------------
-
-int PeriodicService::casfCLR(
-    std::vector<int> candidateChannels)
-{
-    if (candidateChannels.empty()) {
-        return -1;
-    }
-
-    int selected = candidateChannels[0];
-
-    double queueThreshold =
-        dccQueueLength * queueTrigger;
-
-    if (getCbr(selected) <= mSeqFillTh &&
-        getQueueOccupancy(selected, tcAlt) <= queueThreshold) {
-
-        return selected;
-    }
-
-    for (size_t i = 1; i < candidateChannels.size(); i++) {
-
-        int channel = candidateChannels[i];
-
-        if (getCbr(channel) < mSeqFillTh &&
-            getQueueOccupancy(channel, tcAlt) <= queueThreshold) {
-
-            return channel;
-        }
-    }
-
-    if (mdcPolicy == 0) {
-
-        return candidateChannels[
-            intuniform(0, candidateChannels.size() - 1)
-        ];
-
-    } else if (mdcPolicy == 1) {
-
-        return -1;
-
-    } else {
-
-        return minCBR(candidateChannels);
-    }
-}
-
-// --------------------------------------------------
-// Send flow packet
-// --------------------------------------------------
-
-void PeriodicService::sendFlow(
-    const SimTime& T_now,
-    int selectedChannel)
-{
-    if (selectedChannel != 172 &&
-        selectedChannel != 176) {
-        return;
-    }
-
-    static const vanetza::ItsAid example_its_aid = 16480;
-
-    auto& networks =
-        getFacilities().get_const<NetworkInterfaceTable>();
-
-    auto network = networks.select(selectedChannel);
-
-    if (!network) {
-        throw cRuntimeError(
-            "Network interface not found for channel %d",
-            selectedChannel);
-    }
-
-    btp::DataRequestB req;
-
-    req.destination_port =
-        host_cast(getPortNumber(selectedChannel));
-
-    req.gn.transport_type =
-        geonet::TransportType::SHB;
-
-    req.gn.traffic_class.tc_id(
-        static_cast<unsigned>(mFlowTrafficClass)
-    );
-
-    req.gn.communication_profile =
-        geonet::CommunicationProfile::ITS_G5;
-
-    req.gn.its_aid = example_its_aid;
-
-
-    cPacket* packet =
-        new cPacket("Flow Service Packet");
-
-    packet->setByteLength(packetSize);
-
-    int index = selectedChannel == 172 ? 1 : 2;
-
-    genCh[index]++;
-
-    avgQueuePlace +=
-        getQueueOccupancy(selectedChannel, mFlowTrafficClass)
-        + 1.0;
-
-    lastGen[index][0] = lastGen[index][1];
-    lastGen[index][1] = T_now.dbl();
-
-    // --------------------------------------------------
-    // CSV logging
-    // --------------------------------------------------
-
-    if (simTime().dbl() >= recTime) {
-
-        FILE* file = fopen(TRIGGER_FILE, "a");
-
-        if (file) {
-
-            fprintf(file,
-                "%s,%f,%ld,"
-                "%f,%f,%f,%d,%f,"
-                "%f,%f,%f,"
-                "%d,%d,%d,"
-                "%f,%f,%f,%f,%f,%f\n",
-
-                findHost()->getFullName(),
-                T_now.dbl(),
-                packet->getTreeId(),
-
-                getCbr(180),
-                getCbr(172),
-                getCbr(176),
-
-                selectedChannel,
-
-                genGot(selectedChannel, mFlowTrafficClass).dbl(),
-
-                getWq(180, mFlowTrafficClass),
-                getWq(172, mFlowTrafficClass),
-                getWq(176, mFlowTrafficClass),
-
-                getQueueOccupancy(180, mFlowTrafficClass),
-                getQueueOccupancy(172, mFlowTrafficClass),
-                getQueueOccupancy(176, mFlowTrafficClass),
-
-                getLastTxT(180, mFlowTrafficClass),
-                lastGen[0][0],
-
-                getLastTxT(172, mFlowTrafficClass),
-                lastGen[1][0],
-
-                getLastTxT(176, mFlowTrafficClass),
-                lastGen[2][0]
-            );
-
-            fclose(file);
-        }
-    }
-
-    // Transmit through selected interface
-    request(req, packet, network.get());
-}
-
-// --------------------------------------------------
-// Receive packet
-// --------------------------------------------------
-
-void PeriodicService::indicate(
-    const btp::DataIndication& ind,
-    cPacket* packet,
-    const NetworkInterface& net)
-{
-    Enter_Method("indicate");
-
-    if (packet->getByteLength() == packetSize) {
-
+    void PeriodicService::sendFlow(const SimTime& T_now, int selectedChannel) {
+        if (selectedChannel != 172 && selectedChannel != 176) return;
+        static const vanetza::ItsAid example_its_aid = 16480;
+        auto& networks = getFacilities().get_const<NetworkInterfaceTable>();
+        auto network = networks.select(selectedChannel);
+        if (!network) throw cRuntimeError("Network interface not found for channel %d", selectedChannel);
+        btp::DataRequestB req;
+        req.destination_port = host_cast(getPortNumber(selectedChannel));
+        req.gn.transport_type = geonet::TransportType::SHB;
+        req.gn.traffic_class.tc_id(static_cast<unsigned>(mFlowTrafficClass));
+        req.gn.communication_profile = geonet::CommunicationProfile::ITS_G5;
+        req.gn.its_aid = example_its_aid;
+        cPacket* packet = new cPacket("Flow Service Packet");
+        packet->setByteLength(packetSize);
+        int index = selectedChannel == 172 ? 1 : 2;
+        ++genCh[index];
+        avgQueuePlace += getQueueOccupancy(selectedChannel, mFlowTrafficClass) + 1.0;
+        lastGen[index][0] = lastGen[index][1];
+        lastGen[index][1] = T_now.dbl();
         if (simTime().dbl() >= recTime) {
-
-            FILE* file = fopen(REC_FILE, "a");
-
+            const auto& vdp = getFacilities().get_const<VehicleDataProvider>();
+            double txLatitude = vdp.latitude() / vanetza::units::degree;
+            double txLongitude = vdp.longitude() / vanetza::units::degree;
+            FILE* file = fopen(TRIGGER_FILE, "a");
             if (file) {
-
-                double latency =
-                    simTime().dbl() -
-                    packet->getCreationTime().dbl();
-
-                fprintf(file,
-                    "%s,%f,%ld,%d,%d,%f\n",
-
-                    findHost()->getFullName(),
-                    simTime().dbl(),
-                    packet->getTreeId(),
-                    static_cast<int>(net.channel),
-                    packet->getByteLength(),
-                    latency
-                );
-
+                fprintf(file, "%s,%f,%ld,%f,%f,%f,%d,%f,%f,%f,%f,%d,%d,%d,%f,%f,%f,%f,%f,%f,%.9f,%.9f\n",
+                    findHost()->getFullName(), T_now.dbl(), packet->getTreeId(),
+                    getCbr(180), getCbr(172), getCbr(176), selectedChannel,
+                    genGot(selectedChannel, mFlowTrafficClass).dbl(),
+                    getWq(180, mFlowTrafficClass), getWq(172, mFlowTrafficClass), getWq(176, mFlowTrafficClass),
+                    getQueueOccupancy(180, mFlowTrafficClass), getQueueOccupancy(172, mFlowTrafficClass),
+                    getQueueOccupancy(176, mFlowTrafficClass),
+                    getLastTxT(180, mFlowTrafficClass), lastGen[0][0],
+                    getLastTxT(172, mFlowTrafficClass), lastGen[1][0],
+                    getLastTxT(176, mFlowTrafficClass), lastGen[2][0], txLatitude, txLongitude);
                 fclose(file);
             }
         }
+        request(req, packet, network.get());
     }
-
-    delete packet;
-}
-
-// --------------------------------------------------
-// Trigger
-// --------------------------------------------------
-
-void PeriodicService::trigger()
-{
-    Enter_Method("trigger");
-
-    // Flow generation is controlled exclusively
-    // by self-messages.
-}
-
-// --------------------------------------------------
-// Finish
-// --------------------------------------------------
-
-void PeriodicService::finish()
-{
-    FILE* file = fopen(SENT_FILE, "a");
-
-    if (file) {
-
-        int total =
-            genCh[0] + genCh[1] + genCh[2];
-
-        double averagePlace =
-            total > 0 ? avgQueuePlace / total : 0.0;
-
-        fprintf(file,
-            "%s,%d,%d,%d,%d,%d,%f\n",
-
-            findHost()->getFullName(),
-
-            genCh[0],
-            genCh[1],
-            genCh[2],
-
-            countDesired,
-            genCh[3],
-
-            averagePlace
-        );
-
-        fclose(file);
-    }
-
-    ItsG5Service::finish();
-}
-
-// --------------------------------------------------
-// CAM signal
-// --------------------------------------------------
-
-void PeriodicService::receiveSignal(
-    cComponent* source,
-    simsignal_t signal,
-    cObject*,
-    cObject*)
-{
-    Enter_Method("receiveSignal");
-
-    if (signal == scSignalCamReceived) {
-
-        auto& vehicle =
-            getFacilities().get_const<traci::VehicleController>();
-
-        EV_INFO << "Vehicle "
-                << vehicle.getVehicleId()
-                << " received a CAM\n";
-    }
-}
-
-// --------------------------------------------------
-// DCC transmit interval
-// --------------------------------------------------
-
-SimTime PeriodicService::genInterval(int channel, int tc)
-{
-    auto& networks =
-        getFacilities().get_const<NetworkInterfaceTable>();
-
-    auto network = networks.select(channel);
-
-    auto* trc = network ?
-        network->getDccEntity().getTransmitRateThrottle()
-        : nullptr;
-
-    if (!trc) {
-        throw cRuntimeError(
-            "No DCC TRC found for channel %d", channel);
-    }
-
-    vanetza::Clock::duration interval;
-
-    switch (tc) {
-
-        case 0: {
-            vanetza::dcc::TransmissionLite tx(
-                vanetza::dcc::Profile::DP0, 0);
-            interval = trc->interval(tx);
-            break;
+    void PeriodicService::indicate(const btp::DataIndication&, cPacket* packet, const NetworkInterface& net) {
+        Enter_Method("indicate");
+        if (packet->getByteLength() == packetSize && simTime().dbl() >= recTime) {
+            const auto& vdp = getFacilities().get_const<VehicleDataProvider>();
+            double rxLatitude = vdp.latitude() / vanetza::units::degree;
+            double rxLongitude = vdp.longitude() / vanetza::units::degree;
+            FILE* file = fopen(REC_FILE, "a");
+            if (file) {
+                fprintf(file, "%s,%f,%ld,%d,%d,%f,%.9f,%.9f\n",
+                    findHost()->getFullName(), simTime().dbl(), packet->getTreeId(),
+                    static_cast<int>(net.channel), packet->getByteLength(),
+                    simTime().dbl() - packet->getCreationTime().dbl(), rxLatitude, rxLongitude);
+                fclose(file);
+            }
         }
-
-        case 1: {
-            vanetza::dcc::TransmissionLite tx(
-                vanetza::dcc::Profile::DP1, 0);
-            interval = trc->interval(tx);
-            break;
+        delete packet;
+    }
+    void PeriodicService::trigger() {
+        Enter_Method("trigger");
+        // Flow generation is controlled exclusively by self-messages.
+    }
+    void PeriodicService::finish() {
+        FILE* file = fopen(SENT_FILE, "a");
+        if (file) {
+            int total = genCh[0] + genCh[1] + genCh[2];
+            double averagePlace = total > 0 ? avgQueuePlace / total : 0.0;
+            fprintf(file, "%s,%d,%d,%d,%d,%d,%f\n", findHost()->getFullName(),
+                genCh[0], genCh[1], genCh[2], countDesired, genCh[3], averagePlace);
+            fclose(file);
         }
-
-        case 2: {
-            vanetza::dcc::TransmissionLite tx(
-                vanetza::dcc::Profile::DP2, 0);
-            interval = trc->interval(tx);
-            break;
-        }
-
-        default: {
-            vanetza::dcc::TransmissionLite tx(
-                vanetza::dcc::Profile::DP3, 0);
-            interval = trc->interval(tx);
-            break;
+        ItsG5Service::finish();
+    }
+    void PeriodicService::receiveSignal(cComponent*, simsignal_t signal, cObject*, cObject*) {
+        Enter_Method("receiveSignal");
+        if (signal == scSignalCamReceived) {
+            auto& vehicle = getFacilities().get_const<traci::VehicleController>();
+            EV_INFO << "Vehicle " << vehicle.getVehicleId() << " received a CAM\n";
         }
     }
-
-    return SimTime(
-        std::chrono::duration_cast<
-            std::chrono::milliseconds>(interval).count(),
-        SIMTIME_MS
-    );
-}
-
-// --------------------------------------------------
-// DCC transmission delay
-// --------------------------------------------------
-
-SimTime PeriodicService::genGot(int channel, int tc)
-{
-    auto& networks =
-        getFacilities().get_const<NetworkInterfaceTable>();
-
-    auto network = networks.select(channel);
-
-    auto* trc = network ?
-        network->getDccEntity().getTransmitRateThrottle()
-        : nullptr;
-
-    if (!trc) {
-        throw cRuntimeError(
-            "No DCC TRC found for channel %d", channel);
+    SimTime PeriodicService::genInterval(int channel, int tc) {
+        auto& networks = getFacilities().get_const<NetworkInterfaceTable>();
+        auto network = networks.select(channel);
+        auto* trc = network ? network->getDccEntity().getTransmitRateThrottle() : nullptr;
+        if (!trc) throw cRuntimeError("No DCC TRC found for channel %d", channel);
+        vanetza::Clock::duration interval;
+        switch (tc) {
+            case 0: { vanetza::dcc::TransmissionLite tx(vanetza::dcc::Profile::DP0, 0); interval = trc->interval(tx); break; }
+            case 1: { vanetza::dcc::TransmissionLite tx(vanetza::dcc::Profile::DP1, 0); interval = trc->interval(tx); break; }
+            case 2: { vanetza::dcc::TransmissionLite tx(vanetza::dcc::Profile::DP2, 0); interval = trc->interval(tx); break; }
+            default: { vanetza::dcc::TransmissionLite tx(vanetza::dcc::Profile::DP3, 0); interval = trc->interval(tx); break; }
+        }
+        return SimTime(std::chrono::duration_cast<std::chrono::milliseconds>(interval).count(), SIMTIME_MS);
     }
-
-    vanetza::Clock::duration interval;
-
-    switch (tc) {
-
-        case 0: {
-            vanetza::dcc::TransmissionLite tx(
-                vanetza::dcc::Profile::DP0, 0);
-            interval = trc->delay(tx);
-            break;
+    SimTime PeriodicService::genGot(int channel, int tc) {
+        auto& networks = getFacilities().get_const<NetworkInterfaceTable>();
+        auto network = networks.select(channel);
+        auto* trc = network ? network->getDccEntity().getTransmitRateThrottle() : nullptr;
+        if (!trc) throw cRuntimeError("No DCC TRC found for channel %d", channel);
+        vanetza::Clock::duration interval;
+        switch (tc) {
+            case 0: { vanetza::dcc::TransmissionLite tx(vanetza::dcc::Profile::DP0, 0); interval = trc->delay(tx); break; }
+            case 1: { vanetza::dcc::TransmissionLite tx(vanetza::dcc::Profile::DP1, 0); interval = trc->delay(tx); break; }
+            case 2: { vanetza::dcc::TransmissionLite tx(vanetza::dcc::Profile::DP2, 0); interval = trc->delay(tx); break; }
+            default: { vanetza::dcc::TransmissionLite tx(vanetza::dcc::Profile::DP3, 0); interval = trc->delay(tx); break; }
         }
-
-        case 1: {
-            vanetza::dcc::TransmissionLite tx(
-                vanetza::dcc::Profile::DP1, 0);
-            interval = trc->delay(tx);
-            break;
-        }
-
-        case 2: {
-            vanetza::dcc::TransmissionLite tx(
-                vanetza::dcc::Profile::DP2, 0);
-            interval = trc->delay(tx);
-            break;
-        }
-
-        default: {
-            vanetza::dcc::TransmissionLite tx(
-                vanetza::dcc::Profile::DP3, 0);
-            interval = trc->delay(tx);
-            break;
+        return SimTime(std::chrono::duration_cast<std::chrono::milliseconds>(interval).count(), SIMTIME_MS);
+    }
+    static vanetza::access::AccessCategory getAccessCategory(int tc) {
+        switch (tc) {
+            case 0: return vanetza::access::AccessCategory::VO;
+            case 1: return vanetza::access::AccessCategory::VI;
+            case 2: return vanetza::access::AccessCategory::BE;
+            default: return vanetza::access::AccessCategory::BK;
         }
     }
-
-    return SimTime(
-        std::chrono::duration_cast<
-            std::chrono::milliseconds>(interval).count(),
-        SIMTIME_MS
-    );
-}
-
-// --------------------------------------------------
-// DCC flow control helper
-// --------------------------------------------------
-
-static vanetza::access::AccessCategory
-getAccessCategory(int tc)
-{
-    switch (tc) {
-
-        case 0:
-            return vanetza::access::AccessCategory::VO;
-
-        case 1:
-            return vanetza::access::AccessCategory::VI;
-
-        case 2:
-            return vanetza::access::AccessCategory::BE;
-
-        default:
-            return vanetza::access::AccessCategory::BK;
+    int PeriodicService::getQueueOccupancy(int channel, int tc) {
+        auto& networks = getFacilities().get_const<NetworkInterfaceTable>();
+        auto network = networks.select(channel);
+        if (!network) return 0;
+        auto* fc = dynamic_cast<vanetza::dcc::FlowControl*>(network->getDccEntity().getRequestInterface());
+        if (!fc) return 0;
+        int size = fc->get_size(vanetza::access::AccessCategory::VO);
+        if (tc >= 1) size += fc->get_size(vanetza::access::AccessCategory::VI);
+        if (tc >= 2) size += fc->get_size(vanetza::access::AccessCategory::BE);
+        if (tc >= 3) size += fc->get_size(vanetza::access::AccessCategory::BK);
+        return size;
     }
-}
-
-// --------------------------------------------------
-// Queue occupancy
-// --------------------------------------------------
-
-int PeriodicService::getQueueOccupancy(int channel, int tc)
-{
-    auto& networks =
-        getFacilities().get_const<NetworkInterfaceTable>();
-
-    auto network = networks.select(channel);
-
-    if (!network) {
-        return 0;
+    int PeriodicService::getTCOccupancy(int channel, int tc) {
+        auto& networks = getFacilities().get_const<NetworkInterfaceTable>();
+        auto network = networks.select(channel);
+        if (!network) return 0;
+        auto* fc = dynamic_cast<vanetza::dcc::FlowControl*>(network->getDccEntity().getRequestInterface());
+        return fc ? fc->get_size(getAccessCategory(tc)) : 0;
     }
-
-    auto* req =
-        network->getDccEntity().getRequestInterface();
-
-    auto* fc =
-        dynamic_cast<vanetza::dcc::FlowControl*>(req);
-
-    if (!fc) {
-        return 0;
+    int PeriodicService::getWeighedQueueOccupancy(int channel, int tc) {
+        auto& networks = getFacilities().get_const<NetworkInterfaceTable>();
+        auto network = networks.select(channel);
+        if (!network) return 0;
+        auto* fc = dynamic_cast<vanetza::dcc::FlowControl*>(network->getDccEntity().getRequestInterface());
+        if (!fc) return 0;
+        int size = fc->get_size(vanetza::access::AccessCategory::VO);
+        if (tc >= 1) size = size * 2 + fc->get_size(vanetza::access::AccessCategory::VI);
+        if (tc >= 2) size = size * 2 + fc->get_size(vanetza::access::AccessCategory::BE);
+        if (tc >= 3) size = size * 2 + fc->get_size(vanetza::access::AccessCategory::BK);
+        return size;
     }
-
-    int size = fc->get_size(
-        vanetza::access::AccessCategory::VO);
-
-    if (tc >= 1) {
-        size += fc->get_size(
-            vanetza::access::AccessCategory::VI);
+    double PeriodicService::getWq(int channel, int tc) {
+        auto& networks = getFacilities().get_const<NetworkInterfaceTable>();
+        auto network = networks.select(channel);
+        if (!network) return 0.0;
+        auto* fc = dynamic_cast<vanetza::dcc::FlowControl*>(network->getDccEntity().getRequestInterface());
+        return fc ? fc->get_average_tx_interval(getAccessCategory(tc)) / 1000.0 : 0.0;
     }
-
-    if (tc >= 2) {
-        size += fc->get_size(
-            vanetza::access::AccessCategory::BE);
+    void PeriodicService::setAverage(int channel, int tc, double interval) {
+        auto& networks = getFacilities().get_const<NetworkInterfaceTable>();
+        auto network = networks.select(channel);
+        if (!network) return;
+        auto* fc = dynamic_cast<vanetza::dcc::FlowControl*>(network->getDccEntity().getRequestInterface());
+        if (fc) fc->set_average_interval(getAccessCategory(tc), interval);
     }
-
-    if (tc >= 3) {
-        size += fc->get_size(
-            vanetza::access::AccessCategory::BK);
+    double PeriodicService::getLastInterval(int channel, int tc) {
+        auto& networks = getFacilities().get_const<NetworkInterfaceTable>();
+        auto network = networks.select(channel);
+        if (!network) return 0.0;
+        auto* fc = dynamic_cast<vanetza::dcc::FlowControl*>(network->getDccEntity().getRequestInterface());
+        return fc ? fc->get_last_tx_interval(getAccessCategory(tc)) / 1000.0 : 0.0;
     }
-
-    return size;
-}
-
-// --------------------------------------------------
-// Traffic class queue occupancy
-// --------------------------------------------------
-
-int PeriodicService::getTCOccupancy(int channel, int tc)
-{
-    auto& networks =
-        getFacilities().get_const<NetworkInterfaceTable>();
-
-    auto network = networks.select(channel);
-
-    if (!network) {
-        return 0;
+    double PeriodicService::getLastTxT(int channel, int tc) {
+        auto& networks = getFacilities().get_const<NetworkInterfaceTable>();
+        auto network = networks.select(channel);
+        if (!network) return 0.0;
+        auto* fc = dynamic_cast<vanetza::dcc::FlowControl*>(network->getDccEntity().getRequestInterface());
+        if (!fc) return 0.0;
+        double value = fc->get_last_tx_t(getAccessCategory(tc));
+        return value < 0.0 ? 0.0 : value;
     }
-
-    auto* req =
-        network->getDccEntity().getRequestInterface();
-
-    auto* fc =
-        dynamic_cast<vanetza::dcc::FlowControl*>(req);
-
-    if (!fc) {
-        return 0;
+    double PeriodicService::getCbr(int channel) {
+        auto& networks = getFacilities().get_const<NetworkInterfaceTable>();
+        auto network = networks.select(channel);
+        return network ? network->getDccEntity().getChannelLoad().value() : -100.0;
     }
-
-    return fc->get_size(getAccessCategory(tc));
-}
-
-// --------------------------------------------------
-// Weighted queue occupancy
-// --------------------------------------------------
-
-int PeriodicService::getWeighedQueueOccupancy(
-    int channel, int tc)
-{
-    auto& networks =
-        getFacilities().get_const<NetworkInterfaceTable>();
-
-    auto network = networks.select(channel);
-
-    if (!network) {
-        return 0;
-    }
-
-    auto* req =
-        network->getDccEntity().getRequestInterface();
-
-    auto* fc =
-        dynamic_cast<vanetza::dcc::FlowControl*>(req);
-
-    if (!fc) {
-        return 0;
-    }
-
-    int size = fc->get_size(
-        vanetza::access::AccessCategory::VO);
-
-    if (tc >= 1) {
-
-        size *= 2;
-
-        size += fc->get_size(
-            vanetza::access::AccessCategory::VI);
-    }
-
-    if (tc >= 2) {
-
-        size *= 2;
-
-        size += fc->get_size(
-            vanetza::access::AccessCategory::BE);
-    }
-
-    if (tc >= 3) {
-
-        size *= 2;
-
-        size += fc->get_size(
-            vanetza::access::AccessCategory::BK);
-    }
-
-    return size;
-}
-
-// --------------------------------------------------
-// Average queue waiting time
-// --------------------------------------------------
-
-double PeriodicService::getWq(int channel, int tc)
-{
-    auto& networks =
-        getFacilities().get_const<NetworkInterfaceTable>();
-
-    auto network = networks.select(channel);
-
-    if (!network) {
-        return 0.0;
-    }
-
-    auto* req =
-        network->getDccEntity().getRequestInterface();
-
-    auto* fc =
-        dynamic_cast<vanetza::dcc::FlowControl*>(req);
-
-    if (!fc) {
-        return 0.0;
-    }
-
-    return fc->get_average_tx_interval(
-        getAccessCategory(tc)) / 1000.0;
-}
-
-// --------------------------------------------------
-// Set average interval
-// --------------------------------------------------
-
-void PeriodicService::setAverage(
-    int channel, int tc, double interval)
-{
-    auto& networks =
-        getFacilities().get_const<NetworkInterfaceTable>();
-
-    auto network = networks.select(channel);
-
-    if (!network) {
-        return;
-    }
-
-    auto* req =
-        network->getDccEntity().getRequestInterface();
-
-    auto* fc =
-        dynamic_cast<vanetza::dcc::FlowControl*>(req);
-
-    if (fc) {
-        fc->set_average_interval(
-            getAccessCategory(tc),
-            interval);
-    }
-}
-
-// --------------------------------------------------
-// Last transmission interval
-// --------------------------------------------------
-
-double PeriodicService::getLastInterval(int channel, int tc)
-{
-    auto& networks =
-        getFacilities().get_const<NetworkInterfaceTable>();
-
-    auto network = networks.select(channel);
-
-    if (!network) {
-        return 0.0;
-    }
-
-    auto* req =
-        network->getDccEntity().getRequestInterface();
-
-    auto* fc =
-        dynamic_cast<vanetza::dcc::FlowControl*>(req);
-
-    if (!fc) {
-        return 0.0;
-    }
-
-    return fc->get_last_tx_interval(
-        getAccessCategory(tc)) / 1000.0;
-}
-
-// --------------------------------------------------
-// Last transmission timestamp
-// --------------------------------------------------
-
-double PeriodicService::getLastTxT(int channel, int tc)
-{
-    auto& networks =
-        getFacilities().get_const<NetworkInterfaceTable>();
-
-    auto network = networks.select(channel);
-
-    if (!network) {
-        return 0.0;
-    }
-
-    auto* req =
-        network->getDccEntity().getRequestInterface();
-
-    auto* fc =
-        dynamic_cast<vanetza::dcc::FlowControl*>(req);
-
-    if (!fc) {
-        return 0.0;
-    }
-
-    double value =
-        fc->get_last_tx_t(getAccessCategory(tc));
-
-    return value < 0.0 ? 0.0 : value;
-}
-
-// --------------------------------------------------
-// Channel busy ratio
-// --------------------------------------------------
-
-double PeriodicService::getCbr(int channel)
-{
-    auto& networks =
-        getFacilities().get_const<NetworkInterfaceTable>();
-
-    auto network = networks.select(channel);
-
-    if (!network) {
-        return -100.0;
-    }
-
-    const auto& dccEntity =
-        network->getDccEntity();
-
-    return dccEntity.getChannelLoad().value();
-}
-
 } // namespace artery
