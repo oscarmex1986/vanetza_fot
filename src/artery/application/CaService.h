@@ -80,7 +80,6 @@ class CaService : public ItsG5BaseService
 		int nodeIndex;
 		double delayCamDcc = 0.0;
 		int flagReqCam = 0;
-		int flagProcedence = 0;
 		bool flagTxd = true;
 		bool tgoExtension = false;
 		double recTime = 0.0;
