@@ -24,7 +24,7 @@ simple CaService like ItsG5Service
         @statistic[reception](source=CamReceived;record=vector(camStationId)?,vector(camGenerationDeltaTime)?);
         @statistic[transmission](source=CamSent;record=vector(camStationId)?,vector(camGenerationDeltaTime)?);
 
-        double recTime @unit(s) = default(60.0s);
+        double recTime @unit(s) = default(0.0s);
 
         // evaluate DCC transmission interval restrictions
         bool withDccRestriction = default(true);
@@ -34,13 +34,13 @@ simple CaService like ItsG5Service
         double maxInterval @unit(s) = default(1.0s);
 
         // generate at fixed rate (using minInterval, optionally restricted by DCC)
-        bool fixedRate = default(true);
+        bool fixedRate = default(false);
 
         // generate CAMs only if tgo is close
         bool applyGot = default(false);
 
         // allow a CAM request when the DCC gate is due to open within this interval
-        double triggerCompensation @unit(s) = default(0.1s);
+        double triggerCompensation @unit(s) = default(0.005s);
 
         // change in orientation triggering CAM generation (in degree)
         double headingDelta = default(4.0);
