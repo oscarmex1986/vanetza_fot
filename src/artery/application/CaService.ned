@@ -36,12 +36,6 @@ simple CaService like ItsG5Service
         // generate at fixed rate (using minInterval, optionally restricted by DCC)
         bool fixedRate = default(false);
 
-        // generate CAMs only if tgo is close
-        bool applyGot = default(false);
-
-        // allow a CAM request when the DCC gate is due to open within this interval
-        double triggerCompensation @unit(s) = default(0.005s);
-
         // change in orientation triggering CAM generation (in degree)
         double headingDelta = default(4.0);
 

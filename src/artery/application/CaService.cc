@@ -113,8 +113,6 @@ void CaService::initialize()
     mGenCamMin = par("minInterval");
     mGenCamMax = par("maxInterval");
     mGenCam = mGenCamMax;
-    tgoExtension = par("applyGot");
-    mTriggerCompensation = par("triggerCompensation");
     mHeadingDelta = vanetza::units::Angle { par("headingDelta").doubleValue() * vanetza::units::degree };
     mPositionDelta = par("positionDelta").doubleValue() * vanetza::units::si::meter;
     mSpeedDelta = par("speedDelta").doubleValue() * vanetza::units::si::meter_per_second;
@@ -135,7 +133,7 @@ void CaService::initialize()
         }
         myfile2 = fopen("SentCam.csv", "w");
         if (myfile2) {
-            fprintf(myfile2, "nodeName, TxStationID, messageID, timestamp, T_elapsed, T_GO,x,y, delayDcc, T_GenCam, EarlyReq");
+            fprintf(myfile2, "nodeName, TxStationID, messageID, timestamp, T_elapsed, x, y, delayDcc, T_GenCam");
             for (int upper = 25; upper <= 1475; upper += 50)
                 fprintf(myfile2, ", %dm", upper);
             fprintf(myfile2, "\n");
@@ -192,84 +190,19 @@ void CaService::checkTriggeringConditions(const SimTime& T_now)
     const SimTime& T_GenCamMax = mGenCamMax;
     const SimTime T_GenCamDcc = mDccRestriction ? genCamDcc() : mGenCamMin;
     const SimTime T_elapsed = T_now - mLastCamTimestamp;
-    const SimTime T_GO = whenWillGateOpen();
     mTCam = T_elapsed;
-    mTGo = T_GO;
     if (T_elapsed < T_GenCamDcc) return;
 
-    if (!tgoExtension) {
-        if (mFixedRate) {
-            sendCam(T_now, T_elapsed);
-        } else if (checkHeadingDelta() || checkPositionDelta() || checkSpeedDelta()) {
-            sendCam(T_now, T_elapsed);
-            T_GenCam = std::min(T_elapsed, T_GenCamMax);
-            mGenCamLowDynamicsCounter = 0;
-        } else if (T_elapsed >= T_GenCam) {
-            sendCam(T_now, T_elapsed);
-            if (++mGenCamLowDynamicsCounter >= mGenCamLowDynamicsLimit)
-                T_GenCam = T_GenCamMax;
-        }
-        return;
-    }
-
-    const bool gateOpeningSoon = T_GO >= SIMTIME_ZERO;
     if (mFixedRate) {
-        if (gateOpeningSoon) {
-            sendCam(T_now, T_elapsed);
-            flagReqCam = 0;
-        } else if (flagReqCam == 0) {
-            mTReqCam = T_now;
-            mLastReqPosition = mVehicleDataProvider->position();
-            mLastReqSpeed = mVehicleDataProvider->speed();
-            mLastReqHeading = mVehicleDataProvider->heading();
-            flagReqCam = 2;
-        }
-        return;
-    }
-
-    if (flagReqCam == 1) {
-        if (gateOpeningSoon) {
-            sendCam(T_now, T_elapsed);
-            mGenCamLowDynamicsCounter = 0;
-            flagReqCam = 0;
-        }
-        return;
-    }
-
-    if (flagReqCam == 2) {
-        if (T_elapsed >= mGenCam && gateOpeningSoon) {
-            sendCam(T_now, T_elapsed);
-            if (++mGenCamLowDynamicsCounter >= mGenCamLowDynamicsLimit)
-                mGenCam = T_GenCamMax;
-            flagReqCam = 0;
-        }
-        return;
-    }
-
-    if (checkHeadingDelta() || checkPositionDelta() || checkSpeedDelta()) {
-        if (gateOpeningSoon) {
-            sendCam(T_now, T_elapsed);
-            T_GenCam = std::min(T_elapsed, T_GenCamMax);
-            mGenCamLowDynamicsCounter = 0;
-        } else {
-            mTReqCam = T_now;
-            mLastReqPosition = mVehicleDataProvider->position();
-            mLastReqSpeed = mVehicleDataProvider->speed();
-            mLastReqHeading = mVehicleDataProvider->heading();
-            flagReqCam = 1;
-        }
-    } else if (T_elapsed >= mGenCam) {
-        if (gateOpeningSoon) {
-            sendCam(T_now, T_elapsed);
-            if (++mGenCamLowDynamicsCounter >= mGenCamLowDynamicsLimit)
-                mGenCam = T_GenCamMax;
-        } else {
-            mTReqCam = T_now;
-            mLastReqPosition = mVehicleDataProvider->position();
-            mLastReqSpeed = mVehicleDataProvider->speed();
-            mLastReqHeading = mVehicleDataProvider->heading();
-            flagReqCam = 2;
-        }
+        sendCam(T_now);
+    } else if (checkHeadingDelta() || checkPositionDelta() || checkSpeedDelta()) {
+        sendCam(T_now);
+        T_GenCam = std::min(T_elapsed, T_GenCamMax);
+        mGenCamLowDynamicsCounter = 0;
+    } else if (T_elapsed >= T_GenCam) {
+        sendCam(T_now);
+        if (++mGenCamLowDynamicsCounter >= mGenCamLowDynamicsLimit)
+            T_GenCam = T_GenCamMax;
     }
 }
 
@@ -286,7 +219,7 @@ bool CaService::checkSpeedDelta() const
     return abs(mLastCamSpeed - mVehicleDataProvider->speed()) > mSpeedDelta;
 }
 
-void CaService::sendCam(const SimTime& T_now, const SimTime& T_elapsed)
+void CaService::sendCam(const SimTime& T_now)
 {
     uint16_t genDeltaTimeMod = countTaiMilliseconds(mTimer->getTimeFor(mVehicleDataProvider->updated()));
     auto cam = createCooperativeAwarenessMessage(*mVehicleDataProvider, genDeltaTimeMod, recTime);
@@ -330,12 +263,12 @@ void CaService::sendCam(const SimTime& T_now, const SimTime& T_elapsed)
         myId = mVehicleDataProvider->station_id();
         myfile2 = fopen("SentCam.csv", "a");
         if (myfile2) {
-            fprintf(myfile2, "%s, %li, %i, %f, %f, %f, %Lf, %Lf, %f, %f, %i",
+            fprintf(myfile2, "%s, %li, %i, %f, %f, %Lf, %Lf, %f, %f",
                 findHost()->getFullName(), myId, messageID, SIMTIME_DBL(T_now),
-                SIMTIME_DBL(mTCam), SIMTIME_DBL(mTGo),
+                SIMTIME_DBL(mTCam),
                 static_cast<long double>(round(mVehicleDataProvider->longitude(), microdegree) * Longitude_oneMicrodegreeEast),
                 static_cast<long double>(round(mVehicleDataProvider->latitude(), microdegree) * Latitude_oneMicrodegreeNorth),
-                delayCamDcc, SIMTIME_DBL(mGenCam), flagReqCam);
+                delayCamDcc, SIMTIME_DBL(mGenCam));
             for (int bin : bins) fprintf(myfile2, ", %i", bin);
             fprintf(myfile2, "\n");
             fclose(myfile2);
@@ -348,14 +281,6 @@ void CaService::sendCam(const SimTime& T_now, const SimTime& T_elapsed)
     std::unique_ptr<convertible::byte_buffer> buffer { new CamByteBuffer(obj.shared_ptr()) };
     payload->layer(OsiLayer::Application) = std::move(buffer);
     this->request(request, std::move(payload));
-    if (flagReqCam > 0) {
-        if (flagReqCam == 1)
-            mGenCam = std::min(T_elapsed - (T_now - mTReqCam), mGenCamMax);
-        mLastCamTimestamp = mTReqCam;
-        mLastCamPosition = mLastReqPosition;
-        mLastCamSpeed = mLastReqSpeed;
-        mLastCamHeading = mLastReqHeading;
-    }
 }
 
 double CaService::getRequestedCamRate() const
@@ -374,18 +299,6 @@ SimTime CaService::genCamDcc()
     delayCamDcc = SIMTIME_DBL(dcc);
     return std::min(mGenCamMax, std::max(mGenCamMin, dcc));
 }
-SimTime CaService::whenWillGateOpen()
-{
-    auto netifc = mNetworkInterfaceTable->select(mPrimaryChannel);
-    vanetza::dcc::TransmitRateThrottle* trc = netifc ? netifc->getDccEntity().getTransmitRateThrottle() : nullptr;
-    if (!trc) throw cRuntimeError("No DCC TRC found for CA's primary channel %i", mPrimaryChannel);
-    static const vanetza::dcc::TransmissionLite ca_tx(vanetza::dcc::Profile::DP2, 0);
-    vanetza::Clock::duration delay = trc->delay(ca_tx);
-    SimTime dccDelay = artery::simtime_cast(delay);
-    dccDelay = mTriggerCompensation - dccDelay;
-    return dccDelay;
-}
-
 vanetza::asn1::Cam createCooperativeAwarenessMessage(const VehicleDataProvider& vdp, uint16_t genDeltaTime, double recTime)
 {
     vanetza::asn1::Cam message;
