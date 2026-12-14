@@ -49,7 +49,7 @@ auto degree_per_second = vanetza::units::degree / vanetza::units::si::second;
 auto centimeter_per_second = vanetza::units::si::meter_per_second * boost::units::si::centi;
 static const simsignal_t scSignalCamReceived = cComponent::registerSignal("CamReceived");
 static const simsignal_t scSignalCamSent = cComponent::registerSignal("CamSent");
-static const auto scLowFrequencyContainerInterval = std::chrono::milliseconds(10);
+static const auto scLowFrequencyContainerInterval = std::chrono::milliseconds(500);
 
 template<typename T, typename U>
 long round(const boost::units::quantity<T>& q, const U& u)
@@ -114,6 +114,7 @@ void CaService::initialize()
     mGenCamMax = par("maxInterval");
     mGenCam = mGenCamMax;
     tgoExtension = par("applyGot");
+    mTriggerCompensation = par("triggerCompensation");
     mHeadingDelta = vanetza::units::Angle { par("headingDelta").doubleValue() * vanetza::units::degree };
     mPositionDelta = par("positionDelta").doubleValue() * vanetza::units::si::meter;
     mSpeedDelta = par("speedDelta").doubleValue() * vanetza::units::si::meter_per_second;
@@ -194,54 +195,88 @@ void CaService::checkTriggeringConditions(const SimTime& T_now)
     const SimTime T_GO = whenWillGateOpen();
     mTCam = T_elapsed;
     mTGo = T_GO;
-    if (tgoExtension == false) {
-        if (T_elapsed >= T_GenCamDcc) {
-            if (mFixedRate) {
-                flagProcedence = 3;
-                sendCam(T_now, T_elapsed);
-            } else if (checkHeadingDelta() || checkPositionDelta() || checkSpeedDelta()) {
-                flagProcedence = 1;
-                sendCam(T_now, T_elapsed);
-                T_GenCam = std::min(T_elapsed, T_GenCamMax);
-                mGenCamLowDynamicsCounter = 0;
-            } else if (T_elapsed >= T_GenCam) {
-                flagProcedence = 2;
-                sendCam(T_now, T_elapsed);
-                if (++mGenCamLowDynamicsCounter >= mGenCamLowDynamicsLimit)
-                    T_GenCam = T_GenCamMax;
-            }
+    if (T_elapsed < T_GenCamDcc) return;
+    const bool dynamicsChanged = checkHeadingDelta() || checkPositionDelta() || checkSpeedDelta();
+
+    if (!tgoExtension) {
+        if (mFixedRate) {
+            flagProcedence = 3;
+            sendCam(T_now, T_elapsed);
+        } else if (dynamicsChanged) {
+            flagProcedence = 1;
+            sendCam(T_now, T_elapsed);
+            T_GenCam = std::min(T_elapsed, T_GenCamMax);
+            mGenCamLowDynamicsCounter = 0;
+        } else if (T_elapsed >= T_GenCam) {
+            flagProcedence = 2;
+            sendCam(T_now, T_elapsed);
+            if (++mGenCamLowDynamicsCounter >= mGenCamLowDynamicsLimit)
+                T_GenCam = T_GenCamMax;
         }
-    } else {
-        if (T_elapsed >= T_GenCamDcc) {
-            if ((checkHeadingDelta() || checkPositionDelta() || checkSpeedDelta()) && flagReqCam != 2) {
-                if (SIMTIME_DBL(T_GO) >= 0) {
-                    flagProcedence = 1;
-                    sendCam(T_now, T_elapsed);
-                    mGenCamLowDynamicsCounter = 0;
-                    flagReqCam = 0;
-                } else if (flagReqCam == 0) {
-                    mTReqCam = T_now;
-                    mLastReqPosition = mVehicleDataProvider->position();
-                    mLastReqSpeed = mVehicleDataProvider->speed();
-                    mLastReqHeading = mVehicleDataProvider->heading();
-                    flagReqCam = 1;
-                }
-            } else if (T_elapsed >= mGenCam && flagReqCam != 1) {
-                if (SIMTIME_DBL(T_GO) >= 0) {
-                    flagProcedence = 2;
-                    sendCam(T_now, T_elapsed);
-                    mLastCamTimestamp = T_now;
-                    if (++mGenCamLowDynamicsCounter >= mGenCamLowDynamicsLimit)
-                        mGenCam = T_GenCamMax;
-                    flagReqCam = 0;
-                } else if (flagReqCam == 0) {
-                    mTReqCam = T_now;
-                    mLastReqPosition = mVehicleDataProvider->position();
-                    mLastReqSpeed = mVehicleDataProvider->speed();
-                    mLastReqHeading = mVehicleDataProvider->heading();
-                    flagReqCam = 2;
-                }
-            }
+        return;
+    }
+
+    const bool gateOpeningSoon = T_GO >= SIMTIME_ZERO;
+    if (mFixedRate) {
+        if (gateOpeningSoon) {
+            flagProcedence = 3;
+            sendCam(T_now, T_elapsed);
+            flagReqCam = 0;
+        } else if (flagReqCam == 0) {
+            mTReqCam = T_now;
+            mLastReqPosition = mVehicleDataProvider->position();
+            mLastReqSpeed = mVehicleDataProvider->speed();
+            mLastReqHeading = mVehicleDataProvider->heading();
+            flagReqCam = 2;
+        }
+        return;
+    }
+
+    if (flagReqCam == 1) {
+        if (gateOpeningSoon) {
+            flagProcedence = 1;
+            sendCam(T_now, T_elapsed);
+            mGenCamLowDynamicsCounter = 0;
+            flagReqCam = 0;
+        }
+        return;
+    }
+
+    if (flagReqCam == 2) {
+        if (T_elapsed >= mGenCam && gateOpeningSoon) {
+            flagProcedence = 2;
+            sendCam(T_now, T_elapsed);
+            if (++mGenCamLowDynamicsCounter >= mGenCamLowDynamicsLimit)
+                mGenCam = T_GenCamMax;
+            flagReqCam = 0;
+        }
+        return;
+    }
+
+    if (dynamicsChanged) {
+        if (gateOpeningSoon) {
+            flagProcedence = 1;
+            sendCam(T_now, T_elapsed);
+            mGenCamLowDynamicsCounter = 0;
+        } else {
+            mTReqCam = T_now;
+            mLastReqPosition = mVehicleDataProvider->position();
+            mLastReqSpeed = mVehicleDataProvider->speed();
+            mLastReqHeading = mVehicleDataProvider->heading();
+            flagReqCam = 1;
+        }
+    } else if (T_elapsed >= mGenCam) {
+        if (gateOpeningSoon) {
+            flagProcedence = 2;
+            sendCam(T_now, T_elapsed);
+            if (++mGenCamLowDynamicsCounter >= mGenCamLowDynamicsLimit)
+                mGenCam = T_GenCamMax;
+        } else {
+            mTReqCam = T_now;
+            mLastReqPosition = mVehicleDataProvider->position();
+            mLastReqSpeed = mVehicleDataProvider->speed();
+            mLastReqHeading = mVehicleDataProvider->heading();
+            flagReqCam = 2;
         }
     }
 }
@@ -322,7 +357,7 @@ void CaService::sendCam(const SimTime& T_now, const SimTime& T_elapsed)
     payload->layer(OsiLayer::Application) = std::move(buffer);
     this->request(request, std::move(payload));
     if (flagReqCam > 0) {
-        if (flagProcedence == 1)
+        if (flagProcedence == 1 || flagProcedence == 3)
             mGenCam = std::min(T_elapsed - (T_now - mTReqCam), mGenCamMax);
         mLastCamTimestamp = mTReqCam;
         mLastCamPosition = mLastReqPosition;
@@ -358,7 +393,7 @@ SimTime CaService::whenWillGateOpen()
     if (!trc) throw cRuntimeError("No DCC TRC found for CA's primary channel %i", mPrimaryChannel);
     static const vanetza::dcc::TransmissionLite ca_tx(vanetza::dcc::Profile::DP2, 0);
     vanetza::Clock::duration delay = trc->delay(ca_tx);
-    SimTime dccDelay { std::chrono::duration_cast<std::chrono::milliseconds>(delay).count(), SIMTIME_MS };
+    SimTime dccDelay = artery::simtime_cast(delay);
     dccDelay = mTriggerCompensation - dccDelay;
     return dccDelay;
 }
@@ -436,7 +471,7 @@ void addLowFrequencyContainer(vanetza::asn1::Cam& message, unsigned pathHistoryL
     for (unsigned i = 0; i < pathHistoryLength; ++i) {
         PathPoint* pathPoint = vanetza::asn1::allocate<PathPoint>();
         pathPoint->pathDeltaTime = vanetza::asn1::allocate<PathDeltaTime_t>();
-        *(pathPoint->pathDeltaTime) = 0;
+        *(pathPoint->pathDeltaTime) = (i + 1) * PathDeltaTime_tenMilliSecondsInPast * 10;
         pathPoint->pathPosition.deltaLatitude = DeltaLatitude_unavailable;
         pathPoint->pathPosition.deltaLongitude = DeltaLongitude_unavailable;
         pathPoint->pathPosition.deltaAltitude = DeltaAltitude_unavailable;

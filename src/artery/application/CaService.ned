@@ -39,6 +39,9 @@ simple CaService like ItsG5Service
         // generate CAMs only if tgo is close
         bool applyGot = default(false);
 
+        // allow a CAM request when the DCC gate is due to open within this interval
+        double triggerCompensation @unit(s) = default(0.1s);
+
         // change in orientation triggering CAM generation (in degree)
         double headingDelta = default(4.0);
 
