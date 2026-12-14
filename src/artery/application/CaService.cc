@@ -49,7 +49,7 @@ auto degree_per_second = vanetza::units::degree / vanetza::units::si::second;
 auto centimeter_per_second = vanetza::units::si::meter_per_second * boost::units::si::centi;
 static const simsignal_t scSignalCamReceived = cComponent::registerSignal("CamReceived");
 static const simsignal_t scSignalCamSent = cComponent::registerSignal("CamSent");
-static const auto scLowFrequencyContainerInterval = std::chrono::milliseconds(500);
+static const auto scLowFrequencyContainerInterval = std::chrono::milliseconds(10);
 
 template<typename T, typename U>
 long round(const boost::units::quantity<T>& q, const U& u)
@@ -188,22 +188,24 @@ void CaService::checkTriggeringConditions(const SimTime& T_now)
     SimTime& T_GenCam = mGenCam;
     const SimTime& T_GenCamMin = mGenCamMin;
     const SimTime& T_GenCamMax = mGenCamMax;
-    const SimTime T_GenCamDcc = mDccRestriction ? genCamDcc() : mGenCamMin;
+    const SimTime T_GenCamDcc = mDccRestriction ? genCamDcc() : T_GenCamMin;
     const SimTime T_elapsed = T_now - mLastCamTimestamp;
     mTCam = T_elapsed;
-    if (T_elapsed < T_GenCamDcc) return;
-
-    if (mFixedRate) {
-        sendCam(T_now);
-    } else if (checkHeadingDelta() || checkPositionDelta() || checkSpeedDelta()) {
-        sendCam(T_now);
-        T_GenCam = std::min(T_elapsed, T_GenCamMax);
-        mGenCamLowDynamicsCounter = 0;
-    } else if (T_elapsed >= T_GenCam) {
-        sendCam(T_now);
-        if (++mGenCamLowDynamicsCounter >= mGenCamLowDynamicsLimit)
-            T_GenCam = T_GenCamMax;
+    if (T_elapsed >= T_GenCamDcc){
+    	if (mFixedRate) {
+	        sendCam(T_now);
+	    } else if (checkHeadingDelta() || checkPositionDelta() || checkSpeedDelta()) {
+	        sendCam(T_now);
+	        T_GenCam = std::min(T_elapsed, T_GenCamMax);
+	        mGenCamLowDynamicsCounter = 0;
+	    } else if (T_elapsed >= T_GenCam) {
+	        sendCam(T_now);
+	        if (++mGenCamLowDynamicsCounter >= mGenCamLowDynamicsLimit){
+	            T_GenCam = T_GenCamMax;
+	        }
+	    }
     }
+	    
 }
 
 bool CaService::checkHeadingDelta() const

@@ -2,7 +2,7 @@
 <vType id="car" type="passenger" length="4" minGap="0.5" maxSpeed="50" speedFactor="0.9" speedDev="0.3" sigma="0.5"  departLane="free" probability="1" />
 <vType id="pinchado" type="passenger" length="4" minGap="0.5" maxSpeed="0.001"  sigma="0.5"  departLane="free" probability="1" />
 
-<flow id="carflow2" type="car" begin="0" end="0" number="8" from="i1" to="i2"  /><!--
+<flow id="carflow2" type="car" begin="0" end="0" number="8" from="i1" to="i2"  />
 <flow id="carflow3" type="car" begin="0" end="0" number="8" from="i2" to="i3"  />
 <flow id="carflow4" type="car" begin="0" end="0" number="8" from="i3" to="i4"  />
 <flow id="carflow5" type="car" begin="0" end="0" number="8" from="i4" to="i5"  />
@@ -100,7 +100,7 @@
 <flow id="carcounterflow47" type="car" begin="0" end="0" number="8" from="-i46" to="-i47"  />
 <flow id="carcounterflow48" type="car" begin="0" end="0" number="8" from="-i47" to="-i48"  />
 <flow id="carcounterflow49" type="car" begin="0" end="0" number="8" from="-i48" to="-i49"  />
-<flow id="carcounterflow50" type="car" begin="0" end="0" number="8" from="-i49" to="-i0"  />--><!---->
+<flow id="carcounterflow50" type="car" begin="0" end="0" number="8" from="-i49" to="-i0"  /><!---->
 
 <!--<flow id="pinchado" type="pinchado" begin="1" end="2000" number="1" from="pinchado1" to="pinchado2"  />
 <flow id="destination" type="pinchado" begin="1" end="2000" number="1" from="dest0" to="dest1"  />-->

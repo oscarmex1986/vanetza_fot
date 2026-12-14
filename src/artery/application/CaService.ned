@@ -24,7 +24,7 @@ simple CaService like ItsG5Service
         @statistic[reception](source=CamReceived;record=vector(camStationId)?,vector(camGenerationDeltaTime)?);
         @statistic[transmission](source=CamSent;record=vector(camStationId)?,vector(camGenerationDeltaTime)?);
 
-        double recTime @unit(s) = default(0.0s);
+        double recTime @unit(s) = default(180.0s);
 
         // evaluate DCC transmission interval restrictions
         bool withDccRestriction = default(true);

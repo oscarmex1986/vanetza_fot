@@ -15,7 +15,7 @@ simple ExampleService like ItsG5Service
         // Recording parameters
         // --------------------------------------------------
 
-        double recTime @unit(s) = default(60s);
+        double recTime @unit(s) = default(180.0s);
 
         // --------------------------------------------------
         // Message generation parameters

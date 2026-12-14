@@ -12,14 +12,14 @@ simple PeriodicService like ItsG5Service
     parameters:
 
         // Recording start time
-        double recTime @unit(s) = default(60s);
+        double recTime @unit(s) = default(180.0s);
 
         // --------------------------------------------------
         // Flow generation parameters
         // --------------------------------------------------
 
         // No flows are generated before this time
-        double warmupTime @unit(s) = default(90s);
+        double warmupTime @unit(s) = default(210s);
 
         // Mean exponential waiting time between flows
         double meanFlowInterval @unit(s) = default(10s);
@@ -28,7 +28,7 @@ simple PeriodicService like ItsG5Service
         double flowDuration @unit(s) = default(5s);
 
         // Interval between consecutive messages within a flow
-        double messageInterval @unit(s) = default(0.050s);
+        double messageInterval @unit(s) = default(0.100s);
 
         // Message size in bytes
         int messageSize = default(160);
