@@ -26,6 +26,9 @@ simple CaService like ItsG5Service
 
         double recTime @unit(s) = default(180.0s);
 
+        // No CAMs are generated before this time
+        double warmupTime @unit(s) = default(210s);
+
         // evaluate DCC transmission interval restrictions
         bool withDccRestriction = default(true);
 

@@ -75,6 +75,9 @@ void ExampleService::initialize() {
     genRate = par("genRate");
     packetSize = par("messageSize");
     mGenExa = SimTime(std::min(1.0, std::max(genRate, 0.001)));
+    mWarmupTime = par("warmupTime");
+    if (mWarmupTime < SIMTIME_ZERO)
+        throw cRuntimeError("warmupTime must not be negative");
     mLastExaTimestamp = simTime();
     tcPrim = par("tcPrimary");
     tcAlt = par("tcAlternate");
@@ -104,7 +107,9 @@ void ExampleService::handleMessage(cMessage* msg) {
 }
 void ExampleService::trigger() {
     Enter_Method("trigger");
-    checkTriggeringConditions(simTime());
+    if (simTime() >= mWarmupTime) {
+        checkTriggeringConditions(simTime());
+    }
 }
 void ExampleService::checkTriggeringConditions(const SimTime& now) {
     if (now - mLastExaTimestamp < mGenExa) return;

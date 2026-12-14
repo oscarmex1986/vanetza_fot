@@ -105,6 +105,9 @@ private:
     // Timestamp of the last generation attempt
     omnetpp::SimTime mLastExaTimestamp;
 
+    // No example messages are generated before this time
+    omnetpp::SimTime mWarmupTime;
+
     // Current inter-message generation interval
     omnetpp::SimTime mGenExa;
 

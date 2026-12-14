@@ -108,6 +108,10 @@ void CaService::initialize()
     mVehicleDataProvider = &getFacilities().get_const<VehicleDataProvider>();
     mTimer = &getFacilities().get_const<Timer>();
     mLocalDynamicMap = &getFacilities().get_mutable<artery::LocalDynamicMap>();
+    mWarmupTime = par("warmupTime");
+    if (mWarmupTime < SIMTIME_ZERO) {
+        throw cRuntimeError("warmupTime must not be negative");
+    }
     mLastCamTimestamp = simTime();
     mLastLowCamTimestamp = mLastCamTimestamp - artery::simtime_cast(scLowFrequencyContainerInterval);
     mGenCamMin = par("minInterval");
@@ -150,7 +154,9 @@ void CaService::trigger()
     // Retain the existing LLDM encoding (10^-7 degrees).
     lldm[nodeIndex][0] = round(mVehicleDataProvider->longitude(), microdegree) * Longitude_oneMicrodegreeEast;
     lldm[nodeIndex][1] = round(mVehicleDataProvider->latitude(), microdegree) * Latitude_oneMicrodegreeNorth;
-    checkTriggeringConditions(simTime());
+    if (simTime() >= mWarmupTime) {
+        checkTriggeringConditions(simTime());
+    }
 }
 
 void CaService::indicate(const vanetza::btp::DataIndication& ind, std::unique_ptr<vanetza::UpPacket> packet)

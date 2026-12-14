@@ -17,6 +17,9 @@ simple ExampleService like ItsG5Service
 
         double recTime @unit(s) = default(180.0s);
 
+        // No example messages are generated before this time
+        double warmupTime @unit(s) = default(210s);
+
         // --------------------------------------------------
         // Message generation parameters
         // --------------------------------------------------

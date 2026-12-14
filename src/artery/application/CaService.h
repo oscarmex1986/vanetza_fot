@@ -46,6 +46,7 @@ class CaService : public ItsG5BaseService
 		const Timer* mTimer = nullptr;
 		LocalDynamicMap* mLocalDynamicMap = nullptr;
 
+		omnetpp::SimTime mWarmupTime;
 		omnetpp::SimTime mGenCamMin;
 		omnetpp::SimTime mGenCamMax;
 		omnetpp::SimTime mGenCam;
