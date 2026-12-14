@@ -78,7 +78,7 @@ class CaService : public ItsG5BaseService
 		long int myId; //OAM Id para el LLDM
 		const char* nodeName; //OAM Nombre del nodo para el archivo con las mÃ©tricas
 		int nodeIndex;
-		double delayCamDcc;
+		double delayCamDcc = 0.0;
 		int flagReqCam = 0;
 		int flagProcedence = 0;
 		bool flagTxd = true;
