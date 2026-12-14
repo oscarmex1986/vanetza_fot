@@ -135,7 +135,7 @@ void CaService::initialize()
         }
         myfile2 = fopen("SentCam.csv", "w");
         if (myfile2) {
-            fprintf(myfile2, "nodeName, TxStationID, messageID, timestamp, T_elapsed, T_GO,x,y, delayDcc, T_GenCam, EarlyReq, CamType");
+            fprintf(myfile2, "nodeName, TxStationID, messageID, timestamp, T_elapsed, T_GO,x,y, delayDcc, T_GenCam, EarlyReq");
             for (int upper = 25; upper <= 1475; upper += 50)
                 fprintf(myfile2, ", %dm", upper);
             fprintf(myfile2, "\n");
@@ -196,19 +196,15 @@ void CaService::checkTriggeringConditions(const SimTime& T_now)
     mTCam = T_elapsed;
     mTGo = T_GO;
     if (T_elapsed < T_GenCamDcc) return;
-    const bool dynamicsChanged = checkHeadingDelta() || checkPositionDelta() || checkSpeedDelta();
 
     if (!tgoExtension) {
         if (mFixedRate) {
-            flagProcedence = 3;
             sendCam(T_now, T_elapsed);
-        } else if (dynamicsChanged) {
-            flagProcedence = 1;
+        } else if (checkHeadingDelta() || checkPositionDelta() || checkSpeedDelta()) {
             sendCam(T_now, T_elapsed);
             T_GenCam = std::min(T_elapsed, T_GenCamMax);
             mGenCamLowDynamicsCounter = 0;
         } else if (T_elapsed >= T_GenCam) {
-            flagProcedence = 2;
             sendCam(T_now, T_elapsed);
             if (++mGenCamLowDynamicsCounter >= mGenCamLowDynamicsLimit)
                 T_GenCam = T_GenCamMax;
@@ -219,7 +215,6 @@ void CaService::checkTriggeringConditions(const SimTime& T_now)
     const bool gateOpeningSoon = T_GO >= SIMTIME_ZERO;
     if (mFixedRate) {
         if (gateOpeningSoon) {
-            flagProcedence = 3;
             sendCam(T_now, T_elapsed);
             flagReqCam = 0;
         } else if (flagReqCam == 0) {
@@ -234,7 +229,6 @@ void CaService::checkTriggeringConditions(const SimTime& T_now)
 
     if (flagReqCam == 1) {
         if (gateOpeningSoon) {
-            flagProcedence = 1;
             sendCam(T_now, T_elapsed);
             mGenCamLowDynamicsCounter = 0;
             flagReqCam = 0;
@@ -244,7 +238,6 @@ void CaService::checkTriggeringConditions(const SimTime& T_now)
 
     if (flagReqCam == 2) {
         if (T_elapsed >= mGenCam && gateOpeningSoon) {
-            flagProcedence = 2;
             sendCam(T_now, T_elapsed);
             if (++mGenCamLowDynamicsCounter >= mGenCamLowDynamicsLimit)
                 mGenCam = T_GenCamMax;
@@ -253,10 +246,10 @@ void CaService::checkTriggeringConditions(const SimTime& T_now)
         return;
     }
 
-    if (dynamicsChanged) {
+    if (checkHeadingDelta() || checkPositionDelta() || checkSpeedDelta()) {
         if (gateOpeningSoon) {
-            flagProcedence = 1;
             sendCam(T_now, T_elapsed);
+            T_GenCam = std::min(T_elapsed, T_GenCamMax);
             mGenCamLowDynamicsCounter = 0;
         } else {
             mTReqCam = T_now;
@@ -267,7 +260,6 @@ void CaService::checkTriggeringConditions(const SimTime& T_now)
         }
     } else if (T_elapsed >= mGenCam) {
         if (gateOpeningSoon) {
-            flagProcedence = 2;
             sendCam(T_now, T_elapsed);
             if (++mGenCamLowDynamicsCounter >= mGenCamLowDynamicsLimit)
                 mGenCam = T_GenCamMax;
@@ -338,12 +330,12 @@ void CaService::sendCam(const SimTime& T_now, const SimTime& T_elapsed)
         myId = mVehicleDataProvider->station_id();
         myfile2 = fopen("SentCam.csv", "a");
         if (myfile2) {
-            fprintf(myfile2, "%s, %li, %i, %f, %f, %f, %Lf, %Lf, %f, %f, %i, %i",
+            fprintf(myfile2, "%s, %li, %i, %f, %f, %f, %Lf, %Lf, %f, %f, %i",
                 findHost()->getFullName(), myId, messageID, SIMTIME_DBL(T_now),
                 SIMTIME_DBL(mTCam), SIMTIME_DBL(mTGo),
                 static_cast<long double>(round(mVehicleDataProvider->longitude(), microdegree) * Longitude_oneMicrodegreeEast),
                 static_cast<long double>(round(mVehicleDataProvider->latitude(), microdegree) * Latitude_oneMicrodegreeNorth),
-                delayCamDcc, SIMTIME_DBL(mGenCam), flagReqCam, flagProcedence);
+                delayCamDcc, SIMTIME_DBL(mGenCam), flagReqCam);
             for (int bin : bins) fprintf(myfile2, ", %i", bin);
             fprintf(myfile2, "\n");
             fclose(myfile2);
@@ -357,16 +349,12 @@ void CaService::sendCam(const SimTime& T_now, const SimTime& T_elapsed)
     payload->layer(OsiLayer::Application) = std::move(buffer);
     this->request(request, std::move(payload));
     if (flagReqCam > 0) {
-        if (flagProcedence == 1 || flagProcedence == 3)
+        if (flagReqCam == 1)
             mGenCam = std::min(T_elapsed - (T_now - mTReqCam), mGenCamMax);
         mLastCamTimestamp = mTReqCam;
         mLastCamPosition = mLastReqPosition;
         mLastCamSpeed = mLastReqSpeed;
         mLastCamHeading = mLastReqHeading;
-    } else if (flagProcedence == 1) {
-        mGenCam = std::min(T_elapsed, mGenCamMax);
-    } else if (flagProcedence == 3) {
-        mGenCam = std::min(T_elapsed, mGenCamMax);
     }
 }
 
