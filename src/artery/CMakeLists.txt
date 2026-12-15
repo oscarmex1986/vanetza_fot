@@ -104,6 +104,7 @@ if(TARGET INET)
         inet/ChannelLoadRx.cc
         inet/DistanceSwitchPathLoss.cc
         inet/InetRadioDriver.cc
+        inet/UwbRadioDriver.cc
         inet/InetMobility.cc
         inet/gemv2/LinkClassifier.cc
         inet/gemv2/NLOSb.cc

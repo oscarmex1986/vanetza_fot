@@ -50,7 +50,7 @@ module Car like INetworkNode
                 mobilityModule = "^.mobility";
         }
 
-        radioDriver[numRadios]: RadioDriver {
+        radioDriver[numRadios]: <default("RadioDriver")> like IRadioDriver {
             parameters:
                 @display("p=250,300,row,100");
                 macModule = ".wlan[" + string(index) + "].mac";
