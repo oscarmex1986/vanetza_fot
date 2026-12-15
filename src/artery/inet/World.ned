@@ -11,6 +11,7 @@ network World
     parameters:
         bool withStoryboard = default(false);
         bool withPhysicalEnvironment = default(false);
+        bool withUwbRadioMedium = default(false);
         int numRoadSideUnits = default(0);
         traci.mapper.personType = default("artery.inet.Person");
         traci.mapper.vehicleType = default("artery.inet.Car");
@@ -32,6 +33,12 @@ network World
             parameters:
                 @display("p=60,20");
                 mediumLimitCache.carrierFrequency = 5.9GHz;
+        }
+
+        uwbRadioMedium: <default("Ieee802154UWBIRRadioMedium")> like IRadioMedium if withUwbRadioMedium {
+            parameters:
+                @display("p=100,20");
+                mediumLimitCache.carrierFrequency = 4.4928GHz;
         }
 
         physicalEnvironment: <default("PhysicalEnvironment")> like IPhysicalEnvironment if withPhysicalEnvironment {
