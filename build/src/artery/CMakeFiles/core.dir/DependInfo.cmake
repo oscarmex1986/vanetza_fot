@@ -55,6 +55,7 @@ set(CMAKE_DEPENDS_CHECK_CXX
   "/home/vagrant/artery/src/artery/inet/InetRadioDriver.cc" "/home/vagrant/artery/build/src/artery/CMakeFiles/core.dir/inet/InetRadioDriver.cc.o"
   "/home/vagrant/artery/src/artery/inet/PassiveLogger.cc" "/home/vagrant/artery/build/src/artery/CMakeFiles/core.dir/inet/PassiveLogger.cc.o"
   "/home/vagrant/artery/src/artery/inet/PowerLevelRx.cc" "/home/vagrant/artery/build/src/artery/CMakeFiles/core.dir/inet/PowerLevelRx.cc.o"
+  "/home/vagrant/artery/src/artery/inet/UwbRadioDriver.cc" "/home/vagrant/artery/build/src/artery/CMakeFiles/core.dir/inet/UwbRadioDriver.cc.o"
   "/home/vagrant/artery/src/artery/inet/VanetHcf.cc" "/home/vagrant/artery/build/src/artery/CMakeFiles/core.dir/inet/VanetHcf.cc.o"
   "/home/vagrant/artery/src/artery/inet/VanetMgmt.cc" "/home/vagrant/artery/build/src/artery/CMakeFiles/core.dir/inet/VanetMgmt.cc.o"
   "/home/vagrant/artery/src/artery/inet/VanetNakagamiFading.cc" "/home/vagrant/artery/build/src/artery/CMakeFiles/core.dir/inet/VanetNakagamiFading.cc.o"

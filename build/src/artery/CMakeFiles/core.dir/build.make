@@ -1092,9 +1092,22 @@ src/artery/CMakeFiles/core.dir/inet/InetRadioDriver.cc.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/core.dir/inet/InetRadioDriver.cc.s"
 	cd /home/vagrant/artery/build/src/artery && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/vagrant/artery/src/artery/inet/InetRadioDriver.cc -o CMakeFiles/core.dir/inet/InetRadioDriver.cc.s
 
+src/artery/CMakeFiles/core.dir/inet/UwbRadioDriver.cc.o: src/artery/CMakeFiles/core.dir/flags.make
+src/artery/CMakeFiles/core.dir/inet/UwbRadioDriver.cc.o: ../src/artery/inet/UwbRadioDriver.cc
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/vagrant/artery/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_81) "Building CXX object src/artery/CMakeFiles/core.dir/inet/UwbRadioDriver.cc.o"
+	cd /home/vagrant/artery/build/src/artery && /usr/bin/c++  $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -o CMakeFiles/core.dir/inet/UwbRadioDriver.cc.o -c /home/vagrant/artery/src/artery/inet/UwbRadioDriver.cc
+
+src/artery/CMakeFiles/core.dir/inet/UwbRadioDriver.cc.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing CXX source to CMakeFiles/core.dir/inet/UwbRadioDriver.cc.i"
+	cd /home/vagrant/artery/build/src/artery && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/vagrant/artery/src/artery/inet/UwbRadioDriver.cc > CMakeFiles/core.dir/inet/UwbRadioDriver.cc.i
+
+src/artery/CMakeFiles/core.dir/inet/UwbRadioDriver.cc.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/core.dir/inet/UwbRadioDriver.cc.s"
+	cd /home/vagrant/artery/build/src/artery && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/vagrant/artery/src/artery/inet/UwbRadioDriver.cc -o CMakeFiles/core.dir/inet/UwbRadioDriver.cc.s
+
 src/artery/CMakeFiles/core.dir/inet/InetMobility.cc.o: src/artery/CMakeFiles/core.dir/flags.make
 src/artery/CMakeFiles/core.dir/inet/InetMobility.cc.o: ../src/artery/inet/InetMobility.cc
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/vagrant/artery/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_81) "Building CXX object src/artery/CMakeFiles/core.dir/inet/InetMobility.cc.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/vagrant/artery/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_82) "Building CXX object src/artery/CMakeFiles/core.dir/inet/InetMobility.cc.o"
 	cd /home/vagrant/artery/build/src/artery && /usr/bin/c++  $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -o CMakeFiles/core.dir/inet/InetMobility.cc.o -c /home/vagrant/artery/src/artery/inet/InetMobility.cc
 
 src/artery/CMakeFiles/core.dir/inet/InetMobility.cc.i: cmake_force
@@ -1107,7 +1120,7 @@ src/artery/CMakeFiles/core.dir/inet/InetMobility.cc.s: cmake_force
 
 src/artery/CMakeFiles/core.dir/inet/gemv2/LinkClassifier.cc.o: src/artery/CMakeFiles/core.dir/flags.make
 src/artery/CMakeFiles/core.dir/inet/gemv2/LinkClassifier.cc.o: ../src/artery/inet/gemv2/LinkClassifier.cc
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/vagrant/artery/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_82) "Building CXX object src/artery/CMakeFiles/core.dir/inet/gemv2/LinkClassifier.cc.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/vagrant/artery/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_83) "Building CXX object src/artery/CMakeFiles/core.dir/inet/gemv2/LinkClassifier.cc.o"
 	cd /home/vagrant/artery/build/src/artery && /usr/bin/c++  $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -o CMakeFiles/core.dir/inet/gemv2/LinkClassifier.cc.o -c /home/vagrant/artery/src/artery/inet/gemv2/LinkClassifier.cc
 
 src/artery/CMakeFiles/core.dir/inet/gemv2/LinkClassifier.cc.i: cmake_force
@@ -1120,7 +1133,7 @@ src/artery/CMakeFiles/core.dir/inet/gemv2/LinkClassifier.cc.s: cmake_force
 
 src/artery/CMakeFiles/core.dir/inet/gemv2/NLOSb.cc.o: src/artery/CMakeFiles/core.dir/flags.make
 src/artery/CMakeFiles/core.dir/inet/gemv2/NLOSb.cc.o: ../src/artery/inet/gemv2/NLOSb.cc
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/vagrant/artery/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_83) "Building CXX object src/artery/CMakeFiles/core.dir/inet/gemv2/NLOSb.cc.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/vagrant/artery/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_84) "Building CXX object src/artery/CMakeFiles/core.dir/inet/gemv2/NLOSb.cc.o"
 	cd /home/vagrant/artery/build/src/artery && /usr/bin/c++  $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -o CMakeFiles/core.dir/inet/gemv2/NLOSb.cc.o -c /home/vagrant/artery/src/artery/inet/gemv2/NLOSb.cc
 
 src/artery/CMakeFiles/core.dir/inet/gemv2/NLOSb.cc.i: cmake_force
@@ -1133,7 +1146,7 @@ src/artery/CMakeFiles/core.dir/inet/gemv2/NLOSb.cc.s: cmake_force
 
 src/artery/CMakeFiles/core.dir/inet/gemv2/NLOSf.cc.o: src/artery/CMakeFiles/core.dir/flags.make
 src/artery/CMakeFiles/core.dir/inet/gemv2/NLOSf.cc.o: ../src/artery/inet/gemv2/NLOSf.cc
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/vagrant/artery/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_84) "Building CXX object src/artery/CMakeFiles/core.dir/inet/gemv2/NLOSf.cc.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/vagrant/artery/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_85) "Building CXX object src/artery/CMakeFiles/core.dir/inet/gemv2/NLOSf.cc.o"
 	cd /home/vagrant/artery/build/src/artery && /usr/bin/c++  $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -o CMakeFiles/core.dir/inet/gemv2/NLOSf.cc.o -c /home/vagrant/artery/src/artery/inet/gemv2/NLOSf.cc
 
 src/artery/CMakeFiles/core.dir/inet/gemv2/NLOSf.cc.i: cmake_force
@@ -1146,7 +1159,7 @@ src/artery/CMakeFiles/core.dir/inet/gemv2/NLOSf.cc.s: cmake_force
 
 src/artery/CMakeFiles/core.dir/inet/gemv2/NLOSv.cc.o: src/artery/CMakeFiles/core.dir/flags.make
 src/artery/CMakeFiles/core.dir/inet/gemv2/NLOSv.cc.o: ../src/artery/inet/gemv2/NLOSv.cc
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/vagrant/artery/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_85) "Building CXX object src/artery/CMakeFiles/core.dir/inet/gemv2/NLOSv.cc.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/vagrant/artery/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_86) "Building CXX object src/artery/CMakeFiles/core.dir/inet/gemv2/NLOSv.cc.o"
 	cd /home/vagrant/artery/build/src/artery && /usr/bin/c++  $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -o CMakeFiles/core.dir/inet/gemv2/NLOSv.cc.o -c /home/vagrant/artery/src/artery/inet/gemv2/NLOSv.cc
 
 src/artery/CMakeFiles/core.dir/inet/gemv2/NLOSv.cc.i: cmake_force
@@ -1159,7 +1172,7 @@ src/artery/CMakeFiles/core.dir/inet/gemv2/NLOSv.cc.s: cmake_force
 
 src/artery/CMakeFiles/core.dir/inet/gemv2/ObstacleIndex.cc.o: src/artery/CMakeFiles/core.dir/flags.make
 src/artery/CMakeFiles/core.dir/inet/gemv2/ObstacleIndex.cc.o: ../src/artery/inet/gemv2/ObstacleIndex.cc
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/vagrant/artery/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_86) "Building CXX object src/artery/CMakeFiles/core.dir/inet/gemv2/ObstacleIndex.cc.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/vagrant/artery/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_87) "Building CXX object src/artery/CMakeFiles/core.dir/inet/gemv2/ObstacleIndex.cc.o"
 	cd /home/vagrant/artery/build/src/artery && /usr/bin/c++  $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -o CMakeFiles/core.dir/inet/gemv2/ObstacleIndex.cc.o -c /home/vagrant/artery/src/artery/inet/gemv2/ObstacleIndex.cc
 
 src/artery/CMakeFiles/core.dir/inet/gemv2/ObstacleIndex.cc.i: cmake_force
@@ -1172,7 +1185,7 @@ src/artery/CMakeFiles/core.dir/inet/gemv2/ObstacleIndex.cc.s: cmake_force
 
 src/artery/CMakeFiles/core.dir/inet/gemv2/PathLoss.cc.o: src/artery/CMakeFiles/core.dir/flags.make
 src/artery/CMakeFiles/core.dir/inet/gemv2/PathLoss.cc.o: ../src/artery/inet/gemv2/PathLoss.cc
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/vagrant/artery/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_87) "Building CXX object src/artery/CMakeFiles/core.dir/inet/gemv2/PathLoss.cc.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/vagrant/artery/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_88) "Building CXX object src/artery/CMakeFiles/core.dir/inet/gemv2/PathLoss.cc.o"
 	cd /home/vagrant/artery/build/src/artery && /usr/bin/c++  $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -o CMakeFiles/core.dir/inet/gemv2/PathLoss.cc.o -c /home/vagrant/artery/src/artery/inet/gemv2/PathLoss.cc
 
 src/artery/CMakeFiles/core.dir/inet/gemv2/PathLoss.cc.i: cmake_force
@@ -1185,7 +1198,7 @@ src/artery/CMakeFiles/core.dir/inet/gemv2/PathLoss.cc.s: cmake_force
 
 src/artery/CMakeFiles/core.dir/inet/gemv2/SmallScaleVariation.cc.o: src/artery/CMakeFiles/core.dir/flags.make
 src/artery/CMakeFiles/core.dir/inet/gemv2/SmallScaleVariation.cc.o: ../src/artery/inet/gemv2/SmallScaleVariation.cc
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/vagrant/artery/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_88) "Building CXX object src/artery/CMakeFiles/core.dir/inet/gemv2/SmallScaleVariation.cc.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/vagrant/artery/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_89) "Building CXX object src/artery/CMakeFiles/core.dir/inet/gemv2/SmallScaleVariation.cc.o"
 	cd /home/vagrant/artery/build/src/artery && /usr/bin/c++  $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -o CMakeFiles/core.dir/inet/gemv2/SmallScaleVariation.cc.o -c /home/vagrant/artery/src/artery/inet/gemv2/SmallScaleVariation.cc
 
 src/artery/CMakeFiles/core.dir/inet/gemv2/SmallScaleVariation.cc.i: cmake_force
@@ -1198,7 +1211,7 @@ src/artery/CMakeFiles/core.dir/inet/gemv2/SmallScaleVariation.cc.s: cmake_force
 
 src/artery/CMakeFiles/core.dir/inet/gemv2/VehicleIndex.cc.o: src/artery/CMakeFiles/core.dir/flags.make
 src/artery/CMakeFiles/core.dir/inet/gemv2/VehicleIndex.cc.o: ../src/artery/inet/gemv2/VehicleIndex.cc
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/vagrant/artery/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_89) "Building CXX object src/artery/CMakeFiles/core.dir/inet/gemv2/VehicleIndex.cc.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/vagrant/artery/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_90) "Building CXX object src/artery/CMakeFiles/core.dir/inet/gemv2/VehicleIndex.cc.o"
 	cd /home/vagrant/artery/build/src/artery && /usr/bin/c++  $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -o CMakeFiles/core.dir/inet/gemv2/VehicleIndex.cc.o -c /home/vagrant/artery/src/artery/inet/gemv2/VehicleIndex.cc
 
 src/artery/CMakeFiles/core.dir/inet/gemv2/VehicleIndex.cc.i: cmake_force
@@ -1211,7 +1224,7 @@ src/artery/CMakeFiles/core.dir/inet/gemv2/VehicleIndex.cc.s: cmake_force
 
 src/artery/CMakeFiles/core.dir/inet/gemv2/Visualizer.cc.o: src/artery/CMakeFiles/core.dir/flags.make
 src/artery/CMakeFiles/core.dir/inet/gemv2/Visualizer.cc.o: ../src/artery/inet/gemv2/Visualizer.cc
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/vagrant/artery/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_90) "Building CXX object src/artery/CMakeFiles/core.dir/inet/gemv2/Visualizer.cc.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/vagrant/artery/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_91) "Building CXX object src/artery/CMakeFiles/core.dir/inet/gemv2/Visualizer.cc.o"
 	cd /home/vagrant/artery/build/src/artery && /usr/bin/c++  $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -o CMakeFiles/core.dir/inet/gemv2/Visualizer.cc.o -c /home/vagrant/artery/src/artery/inet/gemv2/Visualizer.cc
 
 src/artery/CMakeFiles/core.dir/inet/gemv2/Visualizer.cc.i: cmake_force
@@ -1224,7 +1237,7 @@ src/artery/CMakeFiles/core.dir/inet/gemv2/Visualizer.cc.s: cmake_force
 
 src/artery/CMakeFiles/core.dir/inet/PassiveLogger.cc.o: src/artery/CMakeFiles/core.dir/flags.make
 src/artery/CMakeFiles/core.dir/inet/PassiveLogger.cc.o: ../src/artery/inet/PassiveLogger.cc
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/vagrant/artery/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_91) "Building CXX object src/artery/CMakeFiles/core.dir/inet/PassiveLogger.cc.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/vagrant/artery/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_92) "Building CXX object src/artery/CMakeFiles/core.dir/inet/PassiveLogger.cc.o"
 	cd /home/vagrant/artery/build/src/artery && /usr/bin/c++  $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -o CMakeFiles/core.dir/inet/PassiveLogger.cc.o -c /home/vagrant/artery/src/artery/inet/PassiveLogger.cc
 
 src/artery/CMakeFiles/core.dir/inet/PassiveLogger.cc.i: cmake_force
@@ -1237,7 +1250,7 @@ src/artery/CMakeFiles/core.dir/inet/PassiveLogger.cc.s: cmake_force
 
 src/artery/CMakeFiles/core.dir/inet/PowerLevelRx.cc.o: src/artery/CMakeFiles/core.dir/flags.make
 src/artery/CMakeFiles/core.dir/inet/PowerLevelRx.cc.o: ../src/artery/inet/PowerLevelRx.cc
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/vagrant/artery/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_92) "Building CXX object src/artery/CMakeFiles/core.dir/inet/PowerLevelRx.cc.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/vagrant/artery/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_93) "Building CXX object src/artery/CMakeFiles/core.dir/inet/PowerLevelRx.cc.o"
 	cd /home/vagrant/artery/build/src/artery && /usr/bin/c++  $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -o CMakeFiles/core.dir/inet/PowerLevelRx.cc.o -c /home/vagrant/artery/src/artery/inet/PowerLevelRx.cc
 
 src/artery/CMakeFiles/core.dir/inet/PowerLevelRx.cc.i: cmake_force
@@ -1250,7 +1263,7 @@ src/artery/CMakeFiles/core.dir/inet/PowerLevelRx.cc.s: cmake_force
 
 src/artery/CMakeFiles/core.dir/inet/VanetHcf.cc.o: src/artery/CMakeFiles/core.dir/flags.make
 src/artery/CMakeFiles/core.dir/inet/VanetHcf.cc.o: ../src/artery/inet/VanetHcf.cc
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/vagrant/artery/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_93) "Building CXX object src/artery/CMakeFiles/core.dir/inet/VanetHcf.cc.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/vagrant/artery/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_94) "Building CXX object src/artery/CMakeFiles/core.dir/inet/VanetHcf.cc.o"
 	cd /home/vagrant/artery/build/src/artery && /usr/bin/c++  $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -o CMakeFiles/core.dir/inet/VanetHcf.cc.o -c /home/vagrant/artery/src/artery/inet/VanetHcf.cc
 
 src/artery/CMakeFiles/core.dir/inet/VanetHcf.cc.i: cmake_force
@@ -1263,7 +1276,7 @@ src/artery/CMakeFiles/core.dir/inet/VanetHcf.cc.s: cmake_force
 
 src/artery/CMakeFiles/core.dir/inet/VanetMgmt.cc.o: src/artery/CMakeFiles/core.dir/flags.make
 src/artery/CMakeFiles/core.dir/inet/VanetMgmt.cc.o: ../src/artery/inet/VanetMgmt.cc
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/vagrant/artery/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_94) "Building CXX object src/artery/CMakeFiles/core.dir/inet/VanetMgmt.cc.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/vagrant/artery/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_95) "Building CXX object src/artery/CMakeFiles/core.dir/inet/VanetMgmt.cc.o"
 	cd /home/vagrant/artery/build/src/artery && /usr/bin/c++  $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -o CMakeFiles/core.dir/inet/VanetMgmt.cc.o -c /home/vagrant/artery/src/artery/inet/VanetMgmt.cc
 
 src/artery/CMakeFiles/core.dir/inet/VanetMgmt.cc.i: cmake_force
@@ -1276,7 +1289,7 @@ src/artery/CMakeFiles/core.dir/inet/VanetMgmt.cc.s: cmake_force
 
 src/artery/CMakeFiles/core.dir/inet/VanetNakagamiFading.cc.o: src/artery/CMakeFiles/core.dir/flags.make
 src/artery/CMakeFiles/core.dir/inet/VanetNakagamiFading.cc.o: ../src/artery/inet/VanetNakagamiFading.cc
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/vagrant/artery/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_95) "Building CXX object src/artery/CMakeFiles/core.dir/inet/VanetNakagamiFading.cc.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/vagrant/artery/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_96) "Building CXX object src/artery/CMakeFiles/core.dir/inet/VanetNakagamiFading.cc.o"
 	cd /home/vagrant/artery/build/src/artery && /usr/bin/c++  $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -o CMakeFiles/core.dir/inet/VanetNakagamiFading.cc.o -c /home/vagrant/artery/src/artery/inet/VanetNakagamiFading.cc
 
 src/artery/CMakeFiles/core.dir/inet/VanetNakagamiFading.cc.i: cmake_force
@@ -1289,7 +1302,7 @@ src/artery/CMakeFiles/core.dir/inet/VanetNakagamiFading.cc.s: cmake_force
 
 src/artery/CMakeFiles/core.dir/inet/VanetRadio.cc.o: src/artery/CMakeFiles/core.dir/flags.make
 src/artery/CMakeFiles/core.dir/inet/VanetRadio.cc.o: ../src/artery/inet/VanetRadio.cc
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/vagrant/artery/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_96) "Building CXX object src/artery/CMakeFiles/core.dir/inet/VanetRadio.cc.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/vagrant/artery/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_97) "Building CXX object src/artery/CMakeFiles/core.dir/inet/VanetRadio.cc.o"
 	cd /home/vagrant/artery/build/src/artery && /usr/bin/c++  $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -o CMakeFiles/core.dir/inet/VanetRadio.cc.o -c /home/vagrant/artery/src/artery/inet/VanetRadio.cc
 
 src/artery/CMakeFiles/core.dir/inet/VanetRadio.cc.i: cmake_force
@@ -1302,7 +1315,7 @@ src/artery/CMakeFiles/core.dir/inet/VanetRadio.cc.s: cmake_force
 
 src/artery/CMakeFiles/core.dir/inet/VanetReceiver.cc.o: src/artery/CMakeFiles/core.dir/flags.make
 src/artery/CMakeFiles/core.dir/inet/VanetReceiver.cc.o: ../src/artery/inet/VanetReceiver.cc
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/vagrant/artery/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_97) "Building CXX object src/artery/CMakeFiles/core.dir/inet/VanetReceiver.cc.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/vagrant/artery/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_98) "Building CXX object src/artery/CMakeFiles/core.dir/inet/VanetReceiver.cc.o"
 	cd /home/vagrant/artery/build/src/artery && /usr/bin/c++  $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -o CMakeFiles/core.dir/inet/VanetReceiver.cc.o -c /home/vagrant/artery/src/artery/inet/VanetReceiver.cc
 
 src/artery/CMakeFiles/core.dir/inet/VanetReceiver.cc.i: cmake_force
@@ -1315,7 +1328,7 @@ src/artery/CMakeFiles/core.dir/inet/VanetReceiver.cc.s: cmake_force
 
 src/artery/CMakeFiles/core.dir/inet/VanetRxControl.cc.o: src/artery/CMakeFiles/core.dir/flags.make
 src/artery/CMakeFiles/core.dir/inet/VanetRxControl.cc.o: ../src/artery/inet/VanetRxControl.cc
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/vagrant/artery/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_98) "Building CXX object src/artery/CMakeFiles/core.dir/inet/VanetRxControl.cc.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/vagrant/artery/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_99) "Building CXX object src/artery/CMakeFiles/core.dir/inet/VanetRxControl.cc.o"
 	cd /home/vagrant/artery/build/src/artery && /usr/bin/c++  $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -o CMakeFiles/core.dir/inet/VanetRxControl.cc.o -c /home/vagrant/artery/src/artery/inet/VanetRxControl.cc
 
 src/artery/CMakeFiles/core.dir/inet/VanetRxControl.cc.i: cmake_force
@@ -1328,7 +1341,7 @@ src/artery/CMakeFiles/core.dir/inet/VanetRxControl.cc.s: cmake_force
 
 src/artery/CMakeFiles/core.dir/inet/VanetTxControl.cc.o: src/artery/CMakeFiles/core.dir/flags.make
 src/artery/CMakeFiles/core.dir/inet/VanetTxControl.cc.o: ../src/artery/inet/VanetTxControl.cc
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/vagrant/artery/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_99) "Building CXX object src/artery/CMakeFiles/core.dir/inet/VanetTxControl.cc.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/vagrant/artery/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_100) "Building CXX object src/artery/CMakeFiles/core.dir/inet/VanetTxControl.cc.o"
 	cd /home/vagrant/artery/build/src/artery && /usr/bin/c++  $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -o CMakeFiles/core.dir/inet/VanetTxControl.cc.o -c /home/vagrant/artery/src/artery/inet/VanetTxControl.cc
 
 src/artery/CMakeFiles/core.dir/inet/VanetTxControl.cc.i: cmake_force
@@ -1420,6 +1433,7 @@ core_OBJECTS = \
 "CMakeFiles/core.dir/inet/ChannelLoadRx.cc.o" \
 "CMakeFiles/core.dir/inet/DistanceSwitchPathLoss.cc.o" \
 "CMakeFiles/core.dir/inet/InetRadioDriver.cc.o" \
+"CMakeFiles/core.dir/inet/UwbRadioDriver.cc.o" \
 "CMakeFiles/core.dir/inet/InetMobility.cc.o" \
 "CMakeFiles/core.dir/inet/gemv2/LinkClassifier.cc.o" \
 "CMakeFiles/core.dir/inet/gemv2/NLOSb.cc.o" \
@@ -1522,6 +1536,7 @@ src/artery/libartery_core.so: src/artery/CMakeFiles/core.dir/inet/AntennaMobilit
 src/artery/libartery_core.so: src/artery/CMakeFiles/core.dir/inet/ChannelLoadRx.cc.o
 src/artery/libartery_core.so: src/artery/CMakeFiles/core.dir/inet/DistanceSwitchPathLoss.cc.o
 src/artery/libartery_core.so: src/artery/CMakeFiles/core.dir/inet/InetRadioDriver.cc.o
+src/artery/libartery_core.so: src/artery/CMakeFiles/core.dir/inet/UwbRadioDriver.cc.o
 src/artery/libartery_core.so: src/artery/CMakeFiles/core.dir/inet/InetMobility.cc.o
 src/artery/libartery_core.so: src/artery/CMakeFiles/core.dir/inet/gemv2/LinkClassifier.cc.o
 src/artery/libartery_core.so: src/artery/CMakeFiles/core.dir/inet/gemv2/NLOSb.cc.o
@@ -1561,7 +1576,7 @@ src/artery/libartery_core.so: /usr/lib/x86_64-linux-gnu/libboost_date_time.so
 src/artery/libartery_core.so: /usr/lib/x86_64-linux-gnu/libcryptopp.so
 src/artery/libartery_core.so: /opt/omnetpp-5.6.2/lib/liboppenvir_dbg.so
 src/artery/libartery_core.so: src/artery/CMakeFiles/core.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --bold --progress-dir=/home/vagrant/artery/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_100) "Linking CXX shared library libartery_core.so"
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --bold --progress-dir=/home/vagrant/artery/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_101) "Linking CXX shared library libartery_core.so"
 	cd /home/vagrant/artery/build/src/artery && $(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/core.dir/link.txt --verbose=$(VERBOSE)
 
 # Rule to build all files generated by this target.

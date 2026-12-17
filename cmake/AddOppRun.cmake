@@ -6,7 +6,7 @@ find_program(VALGRIND_COMMAND valgrind DOC "Valgrind executable")
 set(VALGRIND_FLAGS "--track-origins=yes" CACHE STRING "Flags passed to Valgrind for memcheck targets")
 set(VALGRIND_EXEC_FLAGS "-u Cmdenv" CACHE STRING "Flags passed to executable run by Valgrind")
 # set(RUN_FLAGS " " CACHE STRING "Flags appended to run command (and debug)")
-set(RUN_FLAGS " -u Cmdenv -c inet_mco")
+set(RUN_FLAGS " -u Cmdenv -c inet_mco_mixed")
 mark_as_advanced(GDB_COMMAND VALGRIND_COMMAND)
 
 function(_get_opp_run_dependencies target output)

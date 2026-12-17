@@ -1559,6 +1559,33 @@ inet/PowerLevelRx.cc.s:
 	cd /home/vagrant/artery/build && $(MAKE) -f src/artery/CMakeFiles/core.dir/build.make src/artery/CMakeFiles/core.dir/inet/PowerLevelRx.cc.s
 .PHONY : inet/PowerLevelRx.cc.s
 
+inet/UwbRadioDriver.o: inet/UwbRadioDriver.cc.o
+
+.PHONY : inet/UwbRadioDriver.o
+
+# target to build an object file
+inet/UwbRadioDriver.cc.o:
+	cd /home/vagrant/artery/build && $(MAKE) -f src/artery/CMakeFiles/core.dir/build.make src/artery/CMakeFiles/core.dir/inet/UwbRadioDriver.cc.o
+.PHONY : inet/UwbRadioDriver.cc.o
+
+inet/UwbRadioDriver.i: inet/UwbRadioDriver.cc.i
+
+.PHONY : inet/UwbRadioDriver.i
+
+# target to preprocess a source file
+inet/UwbRadioDriver.cc.i:
+	cd /home/vagrant/artery/build && $(MAKE) -f src/artery/CMakeFiles/core.dir/build.make src/artery/CMakeFiles/core.dir/inet/UwbRadioDriver.cc.i
+.PHONY : inet/UwbRadioDriver.cc.i
+
+inet/UwbRadioDriver.s: inet/UwbRadioDriver.cc.s
+
+.PHONY : inet/UwbRadioDriver.s
+
+# target to generate assembly for a file
+inet/UwbRadioDriver.cc.s:
+	cd /home/vagrant/artery/build && $(MAKE) -f src/artery/CMakeFiles/core.dir/build.make src/artery/CMakeFiles/core.dir/inet/UwbRadioDriver.cc.s
+.PHONY : inet/UwbRadioDriver.cc.s
+
 inet/VanetHcf.o: inet/VanetHcf.cc.o
 
 .PHONY : inet/VanetHcf.o
@@ -2995,6 +3022,9 @@ help:
 	@echo "... inet/PowerLevelRx.o"
 	@echo "... inet/PowerLevelRx.i"
 	@echo "... inet/PowerLevelRx.s"
+	@echo "... inet/UwbRadioDriver.o"
+	@echo "... inet/UwbRadioDriver.i"
+	@echo "... inet/UwbRadioDriver.s"
 	@echo "... inet/VanetHcf.o"
 	@echo "... inet/VanetHcf.i"
 	@echo "... inet/VanetHcf.s"

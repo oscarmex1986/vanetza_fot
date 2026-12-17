@@ -80,6 +80,7 @@ file(REMOVE_RECURSE
   "CMakeFiles/core.dir/inet/ChannelLoadRx.cc.o"
   "CMakeFiles/core.dir/inet/DistanceSwitchPathLoss.cc.o"
   "CMakeFiles/core.dir/inet/InetRadioDriver.cc.o"
+  "CMakeFiles/core.dir/inet/UwbRadioDriver.cc.o"
   "CMakeFiles/core.dir/inet/InetMobility.cc.o"
   "CMakeFiles/core.dir/inet/gemv2/LinkClassifier.cc.o"
   "CMakeFiles/core.dir/inet/gemv2/NLOSb.cc.o"
