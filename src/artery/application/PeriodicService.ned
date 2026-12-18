@@ -12,14 +12,14 @@ simple PeriodicService like ItsG5Service
     parameters:
 
         // Recording start time
-        double recTime @unit(s) = default(0.0s);
+        double recTime @unit(s) = default(180.0s);
 
         // --------------------------------------------------
         // Flow generation parameters
         // --------------------------------------------------
 
         // No flows are generated before this time
-        double warmupTime @unit(s) = default(30s);
+        double warmupTime @unit(s) = default(210s);
 
         // Mean exponential waiting time between flows
         double meanFlowInterval @unit(s) = default(10s);
