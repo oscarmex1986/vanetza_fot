@@ -15,10 +15,10 @@ simple ExampleService like ItsG5Service
         // Recording parameters
         // --------------------------------------------------
 
-        double recTime @unit(s) = default(180.0s);
+        double recTime @unit(s) = default(0.0s);
 
         // No example messages are generated before this time
-        double warmupTime @unit(s) = default(180.0s);
+        double warmupTime @unit(s) = default(0.0s);
 
         // --------------------------------------------------
         // Message generation parameters

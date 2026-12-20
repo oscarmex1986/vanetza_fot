@@ -12,7 +12,7 @@ simple PeriodicService like ItsG5Service
     parameters:
 
         // Recording start time
-        double recTime @unit(s) = default(180.0s);
+        double recTime @unit(s) = default(0.0s);
 
         // --------------------------------------------------
         // Flow generation parameters
@@ -31,7 +31,7 @@ simple PeriodicService like ItsG5Service
         double messageInterval @unit(s) = default(0.100s);
 
         // Message size in bytes
-        int messageSize = default(160);
+        int messageSize = default(320);
 
         // Traffic class used on channel 180
         // 0: DP0

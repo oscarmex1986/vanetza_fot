@@ -76,6 +76,7 @@ namespace artery {
         m_sendMsg = new cMessage("Send Flow Packet");
         m_endFlowMsg = new cMessage("End Flow");
         mWarmupTime = par("warmupTime");
+        mWarmupTime += uniform(0.025,1.0);
         mMeanFlowInterval = par("meanFlowInterval");
         mFlowDuration = par("flowDuration");
         mMessageInterval = par("messageInterval");
@@ -100,7 +101,7 @@ namespace artery {
         dccQueueLength = dccEntity->par("queueLength");
         roundRobin = intuniform(0, 1);
         EV_INFO << "PeriodicService initialized\n";
-        scheduleAt(std::max(simTime(), mWarmupTime), m_startFlowMsg);
+        scheduleAt(std::max(simTime() + uniform(0.025,1.0), mWarmupTime), m_startFlowMsg);
         mFlowChannel = -1;
     }
     void PeriodicService::handleMessage(cMessage* msg) {
