@@ -22,7 +22,7 @@ simple PeriodicService like ItsG5Service
         double warmupTime @unit(s) = default(0.0s);
 
         // Mean exponential waiting time between flows
-        double meanFlowInterval @unit(s) = default(0.100s);
+        double meanFlowInterval @unit(s) = default(5.0s);
 
         // Duration of each flow
         double flowDuration @unit(s) = default(5s);
@@ -60,7 +60,7 @@ simple PeriodicService like ItsG5Service
         // 7: Minimum average Wq
         // 8: CALIS with weighted queue occupancy
         // 9: Time-variant CASF
-        int aliSelection = default(4);
+        int aliSelection = default(2);
 
         // CLR threshold for sequential filling
         double seqFillThreshold = default(0.50);
