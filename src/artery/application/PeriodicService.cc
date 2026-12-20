@@ -150,7 +150,7 @@ namespace artery {
     int PeriodicService::selectFlowChannel() {
         std::vector<int> candidates;
         double clrLimit = par("clrLimit");
-        for (int channel : {172, 176}) {
+        for (int channel : {180, 172, 176}) {
             if (occPolicy != 1 || getCbr(channel) < clrLimit) candidates.push_back(channel);
         }
         if (candidates.empty()) { selch = -1; return -1; }
@@ -167,8 +167,8 @@ namespace artery {
             case 8: selected = qalis(candidates); break;
             case 9: selected = decasf(candidates); break;
         }
-        selch = selected == 172 ? 1 : selected == 176 ? 2 : -1;
-        return selch == -1 ? -1 : selected;
+        selch = selected == 180 ? 0 : selected == 172 ? 1 : selected == 176 ? 2 : -1;
+        return selch < 0 ? -1 : selected;
     }
     int PeriodicService::loadBalancing(std::vector<int> channels) {
         if (channels.empty()) return -1;

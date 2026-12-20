@@ -19,10 +19,10 @@ simple PeriodicService like ItsG5Service
         // --------------------------------------------------
 
         // No flows are generated before this time
-        double warmupTime @unit(s) = default(210s);
+        double warmupTime @unit(s) = default(0.0s);
 
         // Mean exponential waiting time between flows
-        double meanFlowInterval @unit(s) = default(10s);
+        double meanFlowInterval @unit(s) = default(0.100s);
 
         // Duration of each flow
         double flowDuration @unit(s) = default(5s);
