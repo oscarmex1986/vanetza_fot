@@ -95,6 +95,8 @@ private:
     // Selects a channel at the beginning of each flow
     int selectFlowChannel();
 
+    int trafficClassForChannel(int channel) const;
+
     // Schedules the next flow after an exponential delay
     void scheduleNextFlow();
 
@@ -123,8 +125,11 @@ private:
     // Time between consecutive messages within a flow
     omnetpp::SimTime mMessageInterval;
 
-    // Traffic class used for flow messages (DP0-DP3)
-    int mFlowTrafficClass = 0;
+    // Traffic class used on channel 180
+    int tcPrim = 3;
+
+    // Traffic class used on channels 172 and 176
+    int tcAlt = 0;
 
     // --------------------------------------------------
     // Current flow state
@@ -134,7 +139,6 @@ private:
     bool mFlowActive = false;
 
     // Channel selected for the current flow
-    // Only 172 and 176 are allowed
     int mFlowChannel = -1;
 
     // Start and end timestamps of the current flow
@@ -153,9 +157,6 @@ private:
     int packetSize = 160;
 
     double recTime = 0.0;
-
-    // Traffic class used by channel-selection algorithms
-    int tcAlt = 0;
 
     // --------------------------------------------------
     // Channel selection algorithms

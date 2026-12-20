@@ -15,6 +15,7 @@
 
 #include "ExampleService.h"
 #include "artery/traci/VehicleController.h"
+#include "artery/application/MultiChannelPolicy.h"
 #include "artery/application/VehicleDataProvider.h"
 #include <omnetpp/cpacket.h>
 #include <vanetza/btp/data_request.hpp>
@@ -39,6 +40,7 @@ static const simsignal_t scSignalCamReceived = cComponent::registerSignal("CamRe
 static const char* REC_FILE = "RecExa.csv";
 static const char* SENT_FILE = "SentExaCh.csv";
 static const char* TRIGGER_FILE = "MessageTriggerCLR.csv";
+static constexpr vanetza::ItsAid exampleServiceAid = 16480;
 Define_Module(ExampleService)
 
 static vanetza::access::AccessCategory accessCategory(int tc) {
@@ -115,12 +117,16 @@ void ExampleService::checkTriggeringConditions(const SimTime& now) {
     if (now - mLastExaTimestamp < mGenExa) return;
     mRequestedCamRate = mCaService->getRequestedCamRate();
     mRequestedExaRate = 1.0 / mGenExa.dbl();
-    const double i180 = genInterval(180, tcPrim).dbl();
-    const double i172 = genInterval(172, tcAlt).dbl();
-    const double i176 = genInterval(176, tcAlt).dbl();
-    const double availableRate = (i180 > 0 ? 1.0 / i180 : 0.0)
-        + (i172 > 0 ? 1.0 / i172 : 0.0)
-        + (i176 > 0 ? 1.0 / i176 : 0.0) - mRequestedCamRate;
+    double availableRate = 0.0;
+    const auto allowedChannels = getFacilities().get_const<MultiChannelPolicy>().allChannels(exampleServiceAid);
+    for (int channel : {180, 172, 176}) {
+        if (std::find(allowedChannels.begin(), allowedChannels.end(), channel) != allowedChannels.end()) {
+            const int tc = channel == 180 ? tcPrim : tcAlt;
+            const double interval = genInterval(channel, tc).dbl();
+            if (interval > 0.0) availableRate += 1.0 / interval;
+        }
+    }
+    availableRate -= mRequestedCamRate;
     if (int(par("ratePolicy")) != 0 || mRequestedExaRate < availableRate) {
         sendExample(now, selectChannel());
     } else {
@@ -132,8 +138,11 @@ void ExampleService::checkTriggeringConditions(const SimTime& now) {
 int ExampleService::selectChannel() {
     std::vector<int> channels;
     const double limit = par("clrLimit");
-    for (int channel : {180, 172, 176})
-        if (occPolicy != 1 || getCbr(channel) < limit) channels.push_back(channel);
+    const auto allowedChannels = getFacilities().get_const<MultiChannelPolicy>().allChannels(exampleServiceAid);
+    for (int channel : {180, 172, 176}) {
+        const bool allowed = std::find(allowedChannels.begin(), allowedChannels.end(), channel) != allowedChannels.end();
+        if (allowed && (occPolicy != 1 || getCbr(channel) < limit)) channels.push_back(channel);
+    }
     int selected = -1;
     switch (mAliSelection) {
         case 0: selected = loadBalancing(channels); break;
@@ -297,7 +306,7 @@ void ExampleService::sendExample(const SimTime& now, int channel) {
     req.gn.transport_type = geonet::TransportType::SHB;
     req.gn.traffic_class.tc_id(static_cast<unsigned>(seltc));
     req.gn.communication_profile = geonet::CommunicationProfile::ITS_G5;
-    req.gn.its_aid = static_cast<vanetza::ItsAid>(16480);
+    req.gn.its_aid = exampleServiceAid;
     cPacket* packet = new cPacket("Example Service Packet");
     packet->setByteLength(packetSize);
     int index = channel == 180 ? 0 : channel == 172 ? 1 : 2;

@@ -33,16 +33,19 @@ simple PeriodicService like ItsG5Service
         // Message size in bytes
         int messageSize = default(160);
 
-        // Traffic class used for all flow messages
+        // Traffic class used on channel 180
         // 0: DP0
         // 1: DP1
         // 2: DP2
         // 3: DP3
-        int flowTrafficClass = default(0);
+        int tcPrimary = default(3);
+
+        // Traffic class used on channels 172 and 176
+        int tcAlternate = default(0);
 
         // --------------------------------------------------
         // Channel selection parameters
-        // Only channels 172 and 176 are available
+        // Channel 180 uses tcPrimary; channels 172 and 176 use tcAlternate
         // One channel is selected at the beginning of each flow
         // All messages within the flow use that channel
         // --------------------------------------------------

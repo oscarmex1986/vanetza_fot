@@ -42,6 +42,7 @@ namespace artery {
     static const char* REC_FILE = "RecFlow.csv";
     static const char* SENT_FILE = "SentFlowCh.csv";
     static const char* TRIGGER_FILE = "MessageTriggerFlowCLR.csv";
+    static constexpr vanetza::ItsAid periodicServiceAid = 16481;
 
     PeriodicService::PeriodicService() {
         if (recFlagFlow == 0) {
@@ -78,9 +79,10 @@ namespace artery {
         mMeanFlowInterval = par("meanFlowInterval");
         mFlowDuration = par("flowDuration");
         mMessageInterval = par("messageInterval");
-        mFlowTrafficClass = par("flowTrafficClass");
-        if (mFlowTrafficClass < 0 || mFlowTrafficClass > 3)
-            throw cRuntimeError("flowTrafficClass must be between 0 and 3");
+        tcPrim = par("tcPrimary");
+        tcAlt = par("tcAlternate");
+        if (tcPrim < 0 || tcPrim > 3 || tcAlt < 0 || tcAlt > 3)
+            throw cRuntimeError("Traffic classes must be between 0 and 3");
         if (mWarmupTime < SIMTIME_ZERO || mMeanFlowInterval <= SIMTIME_ZERO ||
             mFlowDuration <= SIMTIME_ZERO || mMessageInterval <= SIMTIME_ZERO)
             throw cRuntimeError("Invalid flow timing parameters");
@@ -93,7 +95,6 @@ namespace artery {
         occPolicy = par("occPolicy");
         recTime = par("recTime");
         packetSize = par("messageSize");
-        tcAlt = mFlowTrafficClass;
         cModule* dccEntity = getModuleByPath("^.^.vanetza[0].dcc");
         if (!dccEntity) throw cRuntimeError("DCC module not found");
         dccQueueLength = dccEntity->par("queueLength");
@@ -150,8 +151,10 @@ namespace artery {
     int PeriodicService::selectFlowChannel() {
         std::vector<int> candidates;
         double clrLimit = par("clrLimit");
+        const auto allowedChannels = getFacilities().get_const<MultiChannelPolicy>().allChannels(periodicServiceAid);
         for (int channel : {180, 172, 176}) {
-            if (occPolicy != 1 || getCbr(channel) < clrLimit) candidates.push_back(channel);
+            const bool allowed = std::find(allowedChannels.begin(), allowedChannels.end(), channel) != allowedChannels.end();
+            if (allowed && (occPolicy != 1 || getCbr(channel) < clrLimit)) candidates.push_back(channel);
         }
         if (candidates.empty()) { selch = -1; return -1; }
         int selected = -1;
@@ -169,6 +172,9 @@ namespace artery {
         }
         selch = selected == 180 ? 0 : selected == 172 ? 1 : selected == 176 ? 2 : -1;
         return selch < 0 ? -1 : selected;
+    }
+    int PeriodicService::trafficClassForChannel(int channel) const {
+        return channel == 180 ? tcPrim : tcAlt;
     }
     int PeriodicService::loadBalancing(std::vector<int> channels) {
         if (channels.empty()) return -1;
@@ -194,7 +200,7 @@ namespace artery {
         double minimum = std::numeric_limits<double>::max();
         std::vector<int> best;
         for (int channel : channels) {
-            double value = genInterval(channel, tcAlt).dbl();
+            double value = genInterval(channel, trafficClassForChannel(channel)).dbl();
             if (value < minimum) { minimum = value; best.clear(); best.push_back(channel); }
             else if (value == minimum) best.push_back(channel);
         }
@@ -206,8 +212,9 @@ namespace artery {
         double minimumCBR = std::numeric_limits<double>::max();
         std::vector<int> best;
         for (int channel : channels) {
-            double interval = genInterval(channel, tcAlt).dbl();
-            double value = (getQueueOccupancy(channel, tcAlt) + 1.0) * interval + genGot(channel, tcAlt).dbl();
+            int tc = trafficClassForChannel(channel);
+            double interval = genInterval(channel, tc).dbl();
+            double value = (getQueueOccupancy(channel, tc) + 1.0) * interval + genGot(channel, tc).dbl();
             double cbr = getCbr(channel);
             if (value < minimum || (value == minimum && cbr < minimumCBR)) {
                 minimum = value; minimumCBR = cbr; best.clear(); best.push_back(channel);
@@ -221,8 +228,9 @@ namespace artery {
         double minimumCBR = std::numeric_limits<double>::max();
         std::vector<int> best;
         for (int channel : channels) {
-            double interval = genInterval(channel, tcAlt).dbl();
-            double value = (getWeighedQueueOccupancy(channel, tcAlt) + 1.0) * interval + genGot(channel, tcAlt).dbl();
+            int tc = trafficClassForChannel(channel);
+            double interval = genInterval(channel, tc).dbl();
+            double value = (getWeighedQueueOccupancy(channel, tc) + 1.0) * interval + genGot(channel, tc).dbl();
             double cbr = getCbr(channel);
             if (value < minimum || (value == minimum && cbr < minimumCBR)) {
                 minimum = value; minimumCBR = cbr; best.clear(); best.push_back(channel);
@@ -236,23 +244,24 @@ namespace artery {
         double minimumCBR = std::numeric_limits<double>::max();
         std::vector<int> best;
         for (int channel : channels) {
-            int index = channel == 172 ? 1 : 2;
+            int index = channel == 180 ? 0 : channel == 172 ? 1 : 2;
             double lastGeneration = lastGen[index][0];
-            int waiting = getTCOccupancy(channel, tcAlt);
-            double wq = getWq(channel, tcAlt);
-            double timeSinceTx = simTime().dbl() - getLastTxT(channel, tcAlt);
+            int tc = trafficClassForChannel(channel);
+            int waiting = getTCOccupancy(channel, tc);
+            double wq = getWq(channel, tc);
+            double timeSinceTx = simTime().dbl() - getLastTxT(channel, tc);
             double timeSinceGeneration = simTime().dbl() - lastGeneration;
-            double interval = genInterval(channel, tcAlt).dbl();
+            double interval = genInterval(channel, tc).dbl();
             double availableRate = interval > 0.0 ? 1.0 / interval : 0.0;
             double value;
             if (timeSinceTx > timeSinceGeneration) {
                 if (waiting == 0 && availableRate > 2.0) {
-                    value = interval; setAverage(channel, tcAlt, value);
+                    value = interval; setAverage(channel, tc, value);
                 } else value = waiting * wq;
             } else if (waiting > 0) value = waiting * wq;
             else {
                 value = wq;
-                if (availableRate > 2.0) { value = interval; setAverage(channel, tcAlt, value); }
+                if (availableRate > 2.0) { value = interval; setAverage(channel, tc, value); }
             }
             double cbr = getCbr(channel);
             if (value < minimum || (value == minimum && cbr < minimumCBR)) {
@@ -273,8 +282,9 @@ namespace artery {
     int PeriodicService::casf(std::vector<int> channels) {
         if (channels.empty()) return -1;
         auto estimatedDelay = [this](int channel) {
-            double interval = genInterval(channel, tcAlt).dbl();
-            return (getQueueOccupancy(channel, tcAlt) + 1.0) * interval + genGot(channel, tcAlt).dbl();
+            int tc = trafficClassForChannel(channel);
+            double interval = genInterval(channel, tc).dbl();
+            return (getQueueOccupancy(channel, tc) + 1.0) * interval + genGot(channel, tc).dbl();
         };
         if (estimatedDelay(channels[0]) <= mCasfTh) return channels[0];
         for (size_t i = 1; i < channels.size(); ++i)
@@ -286,8 +296,9 @@ namespace artery {
     int PeriodicService::decasf(std::vector<int> channels) {
         if (channels.empty()) return -1;
         auto acceptable = [this](int channel) {
-            double interval = genInterval(channel, tcAlt).dbl();
-            double estimated = (getQueueOccupancy(channel, tcAlt) + 1.0) * interval + genGot(channel, tcAlt).dbl();
+            int tc = trafficClassForChannel(channel);
+            double interval = genInterval(channel, tc).dbl();
+            double estimated = (getQueueOccupancy(channel, tc) + 1.0) * interval + genGot(channel, tc).dbl();
             return estimated <= dccQueueLength * interval;
         };
         if (acceptable(channels[0])) return channels[0];
@@ -300,32 +311,34 @@ namespace artery {
     int PeriodicService::casfCLR(std::vector<int> channels) {
         if (channels.empty()) return -1;
         double threshold = dccQueueLength * queueTrigger;
-        if (getCbr(channels[0]) <= mSeqFillTh && getQueueOccupancy(channels[0], tcAlt) <= threshold)
+        if (getCbr(channels[0]) <= mSeqFillTh &&
+            getQueueOccupancy(channels[0], trafficClassForChannel(channels[0])) <= threshold)
             return channels[0];
         for (size_t i = 1; i < channels.size(); ++i)
-            if (getCbr(channels[i]) < mSeqFillTh && getQueueOccupancy(channels[i], tcAlt) <= threshold)
+            if (getCbr(channels[i]) < mSeqFillTh &&
+                getQueueOccupancy(channels[i], trafficClassForChannel(channels[i])) <= threshold)
                 return channels[i];
         if (mdcPolicy == 1) return -1;
         if (mdcPolicy == 2) return minCBR(channels);
         return channels[intuniform(0, static_cast<int>(channels.size()) - 1)];
     }
     void PeriodicService::sendFlow(const SimTime& T_now, int selectedChannel) {
-        if (selectedChannel != 172 && selectedChannel != 176) return;
-        static const vanetza::ItsAid example_its_aid = 16480;
+        if (selectedChannel != 180 && selectedChannel != 172 && selectedChannel != 176) return;
         auto& networks = getFacilities().get_const<NetworkInterfaceTable>();
         auto network = networks.select(selectedChannel);
         if (!network) throw cRuntimeError("Network interface not found for channel %d", selectedChannel);
+        const int tc = trafficClassForChannel(selectedChannel);
         btp::DataRequestB req;
         req.destination_port = host_cast(getPortNumber(selectedChannel));
         req.gn.transport_type = geonet::TransportType::SHB;
-        req.gn.traffic_class.tc_id(static_cast<unsigned>(mFlowTrafficClass));
+        req.gn.traffic_class.tc_id(static_cast<unsigned>(tc));
         req.gn.communication_profile = geonet::CommunicationProfile::ITS_G5;
-        req.gn.its_aid = example_its_aid;
+        req.gn.its_aid = periodicServiceAid;
         cPacket* packet = new cPacket("Flow Service Packet");
         packet->setByteLength(packetSize);
-        int index = selectedChannel == 172 ? 1 : 2;
+        int index = selectedChannel == 180 ? 0 : selectedChannel == 172 ? 1 : 2;
         ++genCh[index];
-        avgQueuePlace += getQueueOccupancy(selectedChannel, mFlowTrafficClass) + 1.0;
+        avgQueuePlace += getQueueOccupancy(selectedChannel, tc) + 1.0;
         lastGen[index][0] = lastGen[index][1];
         lastGen[index][1] = T_now.dbl();
         if (simTime().dbl() >= recTime) {
@@ -337,13 +350,13 @@ namespace artery {
                 fprintf(file, "%s,%f,%ld,%f,%f,%f,%d,%f,%f,%f,%f,%d,%d,%d,%f,%f,%f,%f,%f,%f,%.9f,%.9f\n",
                     findHost()->getFullName(), T_now.dbl(), packet->getTreeId(),
                     getCbr(180), getCbr(172), getCbr(176), selectedChannel,
-                    genGot(selectedChannel, mFlowTrafficClass).dbl(),
-                    getWq(180, mFlowTrafficClass), getWq(172, mFlowTrafficClass), getWq(176, mFlowTrafficClass),
-                    getQueueOccupancy(180, mFlowTrafficClass), getQueueOccupancy(172, mFlowTrafficClass),
-                    getQueueOccupancy(176, mFlowTrafficClass),
-                    getLastTxT(180, mFlowTrafficClass), lastGen[0][0],
-                    getLastTxT(172, mFlowTrafficClass), lastGen[1][0],
-                    getLastTxT(176, mFlowTrafficClass), lastGen[2][0], txLatitude, txLongitude);
+                    genGot(selectedChannel, tc).dbl(),
+                    getWq(180, tcPrim), getWq(172, tcAlt), getWq(176, tcAlt),
+                    getQueueOccupancy(180, tcPrim), getQueueOccupancy(172, tcAlt),
+                    getQueueOccupancy(176, tcAlt),
+                    getLastTxT(180, tcPrim), lastGen[0][0],
+                    getLastTxT(172, tcAlt), lastGen[1][0],
+                    getLastTxT(176, tcAlt), lastGen[2][0], txLatitude, txLongitude);
                 fclose(file);
             }
         }
