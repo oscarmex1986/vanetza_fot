@@ -28,7 +28,7 @@ simple PeriodicService like ItsG5Service
         double flowDuration @unit(s) = default(5s);
 
         // Interval between consecutive messages within a flow
-        double messageInterval @unit(s) = default(0.100s);
+        double messageInterval @unit(s) = default(0.033s);
 
         // Message size in bytes
         int messageSize = default(320);
