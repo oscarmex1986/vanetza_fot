@@ -3,14 +3,14 @@
 	<service type="artery.application.CaService">
 		<listener port="2001" channel="180" />
 	</service>
-	<!--<service type="artery.application.ExampleService">
+	<service type="artery.application.ExampleService">
 		<listener port="4711" channel="180" />
 		<listener port="4712" channel="176" />
 		<listener port="4713" channel="172" />
-	</service>-->
-	<service type="artery.application.PeriodicService">
+	</service>
+	<!--<service type="artery.application.PeriodicService">
 		<listener port="4714" channel="180" />
 		<listener port="4715" channel="176" />
 		<listener port="4716" channel="172" />
-	</service>
+	</service>-->
 </services>
